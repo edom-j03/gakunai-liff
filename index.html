@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学内塾</title>
+<style>
+  body { margin: 0; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; background: #f4f3f8; color: #2A2160;
+         display: flex; align-items: center; justify-content: center; min-height: 100vh; text-align: center; }
+  .box { padding: 24px; font-size: 16px; line-height: 1.8; }
+  .spin { width: 36px; height: 36px; margin: 0 auto 14px; border: 4px solid #d5d3de; border-top-color: #2A2160; border-radius: 50%; animation: s 0.8s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+</head>
+<body>
+<div class="box"><div class="spin"></div><div id="msg">読み込んでいます…</div></div>
+<script>
+  // ===== ここだけ書きかえる =====
+  var LIFF_ID = '2012964576-OLGnkxTD';   // 例：2001234567-AbCdEfGh
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbz_5BdqBF6pjEK0n4P50Wf56LByQ41imsIADYxbu9UIsuL4l0xi2elOENhi9-xECkkJ/exec';
+  // =============================
+  // 学内塾の中継ページ：LINEで「だれが押したか」を確かめてから、学内塾のページを開くだけです（記録や個人情報はここにはありません）
+
+  function show(t) { document.getElementById('msg').textContent = t; }
+  function tabOf() {
+    var p = new URLSearchParams(location.search), to = p.get('to');
+    if (!to && p.get('liff.state')) { try { to = new URLSearchParams(decodeURIComponent(p.get('liff.state')).replace(/^[^?]*\?/, '')).get('to'); } catch (e) {} }
+    return ['today', 'week', 'month', 'cal', 'prints', 'dist'].indexOf(to) >= 0 ? to : 'today';
+  }
+  if (typeof liff === 'undefined') {   // LINEの部品が読めない（プレビュー・通信の制限など）
+    show('このページは、LINEの公式アカウントのメニューから開いてください。');
+  } else liff.init({ liffId: LIFF_ID }).then(function () {
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    var tok = liff.getIDToken();
+    if (!tok) { show('開けませんでした（LIFFの設定で「openid」を有効にしてください）。'); return; }
+    location.replace(GAS_URL + '?lf=' + encodeURIComponent(tok) + '&to=' + tabOf());
+  }).catch(function (e) {
+    show('開けませんでした。LINEのトーク画面に戻り、メニューのボタンをもう一度押してください。');
+  });
+</script>
+</body>
+</html>
