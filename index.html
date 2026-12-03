@@ -186,10 +186,22 @@
   }
 
   /* ---------- 開く：前回の中身をすぐ出す → 最新を受け取って入れ替える ---------- */
-  function tabOf() {
-    var p = new URLSearchParams(location.search), to = p.get('to');
-    if (!to && p.get('liff.state')) { try { to = new URLSearchParams(decodeURIComponent(p.get('liff.state')).replace(/^[^?]*\?/, '')).get('to'); } catch (e) {} }
-    return ['today', 'week', 'month', 'cal', 'prints', 'dist', 'set'].indexOf(to) >= 0 ? to : 'today';
+  function qp(k) {   // 開いたときの指定（LINEは ?liff.state=… の中に入れて渡すことがある）
+    var p = new URLSearchParams(location.search), v = p.get(k);
+    if (!v && p.get('liff.state')) { try { v = new URLSearchParams(decodeURIComponent(p.get('liff.state')).replace(/^[^?]*\?/, '')).get(k); } catch (e) {} }
+    return v || '';
+  }
+  function tabOf() { var to = qp('to'); return ['today', 'week', 'month', 'cal', 'prints', 'dist', 'set'].indexOf(to) >= 0 ? to : 'today'; }
+  // トークのボタン（例：個別指導の記録を見る）から来たとき：ページを開いたあと、そのページをすぐ開く
+  var SUB = '';
+  function trySub() {
+    if (!SUB || !D) return; var u = '', s = SUB;
+    if (/^(att|kadai|mendan|kobe)$/.test(s)) u = D.study + '&v=' + s;
+    else if (/^(les|asg|self)$/.test(s)) u = D.print + '&v=' + s;
+    else if (s === 'rsv') u = D.rsv;
+    else if (/^n:/.test(s)) { var id = s.slice(2), n = (D.notices || []).filter(function (x) { return x.id === id; })[0], c = (D.cal || []).filter(function (x) { return x.id === id; })[0];
+      if (n) { DET = n; draw(); u = n.file ? n.file.url : ''; } else if (c) u = c.url; else return; }   // 見つからないときは最新が届くのを待つ
+    SUB = ''; if (u) go(u);
   }
   function uidOf(h) { try { var b = h.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'); return atob(b + '==='.slice((b.length + 3) % 4)).split('\t')[1] || ''; } catch (e) { return ''; } }
   var RUN = 0;
@@ -203,7 +215,7 @@
       }
       T = H = r.t; store('gk_h', r.t);
       var id = DET && DET.id; D = r.d; if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; if (id) DET = D.notices.filter(function (x) { return x.id === id; })[0] || null;
-      save(); $('upd').className = ''; draw(); paint();
+      save(); $('upd').className = ''; draw(); paint(); trySub(); if (SUB && /^n:/.test(SUB)) SUB = '';
       if (PERF.f == null) { PERF.f = sec();
         quiet('perf', (PERF.c != null ? 'c=' + PERF.c + ',' : '') + 'f=' + PERF.f + ',s=' + Math.round((r.ms || 0) / 100) / 10 + ',v=' + via + ',t=' + TAB); }
     }).catch(function () {
@@ -211,11 +223,11 @@
       if (D) { $('upd').textContent = '通信できませんでした。前回の内容を表示しています。'; } else show('通信できませんでした。電波のよいところで、もう一度開いてください。', false);
     });
   }
-  TAB = tabOf();
+  TAB = tabOf(); SUB = qp('sub');
   var H = load('gk_h');
   if (H && uidOf(H)) {   // 2回目から：前回の中身をすぐ出して、同時に最新を取りに行く（LINEの確認は待たない）
     T = H;
-    try { var c = JSON.parse(load('gk_d') || 'null'); if (c && c.d) { D = c.d; if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; $('upd').className = 'on'; draw(); PERF.c = sec(); } } catch (e) {}
+    try { var c = JSON.parse(load('gk_d') || 'null'); if (c && c.d) { D = c.d; if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; $('upd').className = 'on'; draw(); PERF.c = sec(); trySub(); } } catch (e) {}
     fetchHub('h=' + encodeURIComponent(H), 'h');
   } else H = '';
   paint();
