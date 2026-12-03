@@ -45,6 +45,7 @@
   .btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-size:15.5px;font-weight:800;border-radius:12px;padding:12px;margin-top:10px;border:0;cursor:pointer}
   .b1{background:#2A2160;color:#fff}.bg{background:#1F8A5B;color:#fff}.bp{background:#FFF6D6;color:#9a6b00;border:1.5px solid #E8C24A}.bw{background:#fff;color:#6b6880;border:1.5px solid #d5d3de}
   .bz{background:#2D8CFF;color:#fff;font-size:17px;padding:15px;border-radius:14px;margin-top:16px}.bz.gray{background:#B9BCC6}.bz small{display:block;font-size:12px;font-weight:400}
+  .nt.op{border-radius:12px 12px 0 0;margin-bottom:0;box-shadow:none}.det{border-radius:0 0 12px 12px;margin-bottom:8px;border-top:1px solid #e3e1ea}.det .pre{font-size:15px}
   .back{font:inherit;font-size:14px;font-weight:700;color:#2A2160;background:none;border:0;padding:4px 0 10px;cursor:pointer}
   .seg{display:flex;gap:8px;margin-top:10px}.seg button{flex:1;font:inherit;font-size:16px;font-weight:800;padding:12px 0;border-radius:10px;border:1.5px solid #CFCBE0;background:#F1F0F6;color:#2A2160;cursor:pointer}.seg button.on{background:#2A2160;border-color:#2A2160;color:#fff}
   .qa b{display:block;color:#2A2160;margin-top:12px}.qa div{line-height:1.7}
@@ -134,7 +135,7 @@
   function early(x){ return !!(x.link && (x.link.atMs ? Date.now() < x.link.atMs : x.link.early)); }
   function draw(){
     if (!D) return; drawTabs();
-    var v = $('v'), h = FLASH ? '<div class="flash">' + esc(FLASH) + '</div>' : '';
+    var v = $('v'), h = FLASH && !(TAB === 'dist' && DET) ? '<div class="flash">' + esc(FLASH) + '</div>' : '';
     if (TAB === 'today' || TAB === 'week') h += '<div class="card pre">' + esc(TAB === 'today' ? D.today : D.week) + '</div>';
     else if (TAB === 'month') h += '<h2>学習記録</h2>' + fbtn(D.study + '&v=att', '① 出席状況', '月ごとの利用日数・自習・講習の出席状況', '#1F8A5B') + fbtn(D.study + '&v=kadai', '② 課題状況', '居残り課題・プリントの取り組み状況', '#2D6FD1') +
       fbtn(D.study + '&v=mendan', '③ 面談記録', '試験ごとの振り返り面談の記録', '#C8467A') + (D.kobe ? fbtn(D.study + '&v=kobe', '④ 個別指導', '個別指導の記録（お申し込みの方）', '#6A3FB5') : '');
@@ -149,16 +150,18 @@
           D.sizes.map(function(k){ return '<button data-act="size" data-v="' + k + '" class="' + (k === D.size ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' : '') +
         '<div class="card qa"><b style="font-size:16px;margin-top:0">❓ 使い方・よくある質問</b>' + (D.faq || []).map(function(x){ return '<b>Q. ' + esc(x[0]) + '</b><div>' + esc(x[1]) + '</div>'; }).join('') +
         (D.guide ? '<a class="btn b1" href="' + esc(D.guide) + '">📄 使い方の案内を開く</a>' : '') + '</div>';
-    else if (TAB === 'dist' && DET) h += detail(DET);
     else if (TAB === 'dist') h += '<h2>お知らせ</h2>' + (D.notices.length ? '<p class="muted" style="margin:-4px 2px 10px">件名を押すと、くわしい内容が見られます。</p>' + D.notices.map(function(x){
-        return '<div class="nt' + (x.important ? ' imp' : x.pin ? ' pin' : '') + '" data-id="' + esc(x.id) + '"><div><small>' + (x.important ? '❗重要　' : '') + (x.pin ? '📌 ' : '') + esc(x.when) + '</small><b>' + esc(x.title) + (x.file ? '　📎' : '') + (x.link ? '　🔗' : '') + '</b></div><span>›</span></div>'; }).join('') : '<p class="muted">掲載中のお知らせはありません。</p>');
+        var op = DET && DET.id === x.id;   // 押したお知らせは、その下にくわしい内容を開く（もう一度押すと閉じる）
+        return '<div class="nt' + (x.important ? ' imp' : x.pin ? ' pin' : '') + (op ? ' op' : '') + '" data-id="' + esc(x.id) + '"><div><small>' + (x.important ? '❗重要　' : '') + (x.pin ? '📌 ' : '') + esc(x.when) + '</small><b>' + esc(x.title) + (x.file ? '　📎' : '') + (x.link ? '　🔗' : '') + '</b></div><span>' + (op ? '⌃' : '›') + '</span></div>' + (op ? detail(x) : ''); }).join('') : '<p class="muted">掲載中のお知らせはありません。</p>');
     v.innerHTML = h;
-    [].forEach.call(v.querySelectorAll('.nt'), function(el){ el.onclick = function(){ DET = D.notices.filter(function(x){ return x.id === el.dataset.id; })[0]; FLASH = ''; draw(); $('hub').scrollTop = 0; quiet('open', DET.id); }; });
+    [].forEach.call(v.querySelectorAll('.nt'), function(el){ el.onclick = function(){
+      FLASH = ''; if (DET && DET.id === el.dataset.id) { DET = null; draw(); return; }   // もう一度押すと閉じる
+      DET = D.notices.filter(function(x){ return x.id === el.dataset.id; })[0]; draw(); quiet('open', DET.id);
+      var r = document.querySelector('.nt.op'); if (r) { var hub = $('hub'), top = r.getBoundingClientRect().top - hub.getBoundingClientRect().top - $('tabs').parentNode.offsetHeight - 6; hub.scrollTop += top; } }; });
     [].forEach.call(v.querySelectorAll('[data-act]'), function(b){ b.onclick = function(){ if (b.dataset.v) setAct(b.dataset.act, b.dataset.v); else act(b.dataset.act); }; });
   }
   function detail(x){
-    var h = '<button class="back" data-act="back">‹ お知らせの一覧</button><div class="card"><div class="muted" style="font-weight:700;' + (x.important ? 'color:#C62828' : '') + '">' + (x.important ? '❗ 重要なお知らせ' : '📣 お知らせ') + '</div>' +
-      '<h2 style="margin:4px 0">' + esc(x.title) + '</h2><div class="muted">' + esc(x.when) + (x.to ? '　（' + esc(x.to) + 'まで掲載）' : '') + '</div><hr style="border:0;border-top:1px solid #e3e1ea;margin:10px 0">' +
+    var h = '<div class="card det">' + (FLASH ? '<div class="flash">' + esc(FLASH) + '</div>' : '') + (x.to ? '<div class="muted">' + esc(x.to) + 'まで掲載</div>' : '') +
       (x.body ? '<div class="pre">' + esc(x.body) + '</div>' : '<p class="muted">（本文はありません）</p>') +
       (x.file ? '<a class="btn b1" href="' + esc(x.file.url) + '">' + esc(x.file.label) + '</a>' : '') +
       (x.ack ? (x.acked ? '<div class="ok">✓ 確認済みです</div>' : '<button class="btn bg" data-act="ack">✓ 確認しました</button>') : '') +
@@ -171,7 +174,7 @@
     api(a, val).then(function(r){ FLASH = (r && r.msg) || ''; draw(); }).catch(function(e){ FLASH = (e && e.message) || 'うまくいきませんでした。'; draw(); });
   }
   function act(a){
-    var x = DET; if (a === 'back') { DET = null; FLASH = ''; draw(); return; }
+    var x = DET; if (a === 'back' || !x) { DET = null; FLASH = ''; draw(); return; }
     if (a === 'link') { if (!early(x)) { draw(); return; } FLASH = '⏰ ' + x.link.at + 'から参加できます（定刻の5分前から）。時間になったら、もう一度押してください。'; draw(); return; }
     api(a, x.id).then(function(r){
       if (r && r.msg) FLASH = r.msg;
