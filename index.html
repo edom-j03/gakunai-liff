@@ -4,23 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EdOM</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://api.line.me">
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; }
-  body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; background: #f4f3f8; color: #2A2160; }
-  #bar { position: fixed; top: 0; left: 0; right: 0; height: 46px; display: flex; align-items: center; gap: 6px; padding: 0 8px;
-         background: #fff; border-bottom: 1px solid #e3e1ea; z-index: 3; }
-  #bar button { font: inherit; font-size: 14px; font-weight: 800; color: #2A2160; background: #f1f0f6; border: 1.5px solid #cfcbe0;
-                border-radius: 999px; height: 34px; padding: 0 12px; display: flex; align-items: center; gap: 2px; cursor: pointer; }
-  #bar button:disabled { color: #c2bfd0; border-color: #e6e4ee; background: #fafafc; }
-  #bar .x { margin-left: auto; background: #2A2160; border-color: #2A2160; color: #fff; }
-  #bar span { font-size: 20px; line-height: 1; margin-top: -2px; }
-  #frames { position: fixed; top: 47px; left: 0; right: 0; bottom: 0; }
-  #frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #f4f3f8; display: none; }
-  #frames iframe.on { display: block; }
-  .box { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-         padding: 24px; font-size: 16px; line-height: 1.8; z-index: 2; background: #f4f3f8; }
-  .spin { width: 36px; height: 36px; margin: 0 auto 14px; border: 4px solid #d5d3de; border-top-color: #2A2160; border-radius: 50%; animation: s 0.8s linear infinite; }
-  @keyframes s { to { transform: rotate(360deg); } }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f4f3f8;color:#1d1b29;font-size:15px}
+  #bar{position:fixed;top:0;left:0;right:0;height:46px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#fff;border-bottom:1px solid #e3e1ea;z-index:30}
+  #bar button{font:inherit;font-size:14px;font-weight:800;color:#2A2160;background:#f1f0f6;border:1.5px solid #cfcbe0;border-radius:999px;height:34px;padding:0 12px;display:flex;align-items:center;gap:2px;cursor:pointer}
+  #bar button:disabled{color:#c2bfd0;border-color:#e6e4ee;background:#fafafc}
+  #bar .x{margin-left:auto;background:#2A2160;border-color:#2A2160;color:#fff}
+  #bar span{font-size:20px;line-height:1;margin-top:-2px}
+  #hub,#frames{position:fixed;top:47px;left:0;right:0;bottom:0}
+  #hub{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#f4f3f8;display:none}
+  #frames iframe.on{display:block}
+  .box{position:fixed;top:47px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px;line-height:1.8;z-index:20;background:#f4f3f8;color:#2A2160}
+  .spin{width:36px;height:36px;margin:0 auto 14px;border:4px solid #d5d3de;border-top-color:#2A2160;border-radius:50%;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  /* ここから下は、学内塾のページ（タブ・カード）の見た目 */
+  header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e3e1ea;padding:8px 3px 6px}
+  .tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+  .tabs.L{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 6px}.tabs.L button{font-size:14px;letter-spacing:0;gap:5px;padding:7px 0 6px}.tabs.L button i{width:58px;height:58px;border-radius:15px;font-size:32px}.tabs.L .nw{font-size:11px;right:6px}
+  .tabs.S button{font-size:10px;gap:3px;padding:5px 0 4px}.tabs.S button i{width:32px;height:32px;border-radius:9px;font-size:18px}.tabs.S .nw{font-size:9px}
+  .tabs button{position:relative;font:inherit;font-size:10.5px;white-space:nowrap;letter-spacing:-.08em;font-weight:800;color:#5a5670;background:#fff;border:0;border-radius:12px;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+  .tabs button i{font-style:normal;width:42px;height:42px;border-radius:11px;color:#fff;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:center;opacity:.55}
+  .tabs button.on{background:#f1f0f6;color:#2A2160}.tabs button.on i{opacity:1}
+  .tabs .nw{position:absolute;top:0;right:2px;background:#e62832;color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:1px 5px}
+  #upd{display:none;font-size:12px;color:#6b6880;text-align:center;padding:4px 0 0}
+  #upd.on{display:block}
+  main{padding:12px 12px 40px}
+  .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  h2{font-size:17px;color:#2A2160;margin:2px 2px 10px}
+  .pre{white-space:pre-wrap;line-height:1.75;font-size:15.5px}
+  .fb{display:block;text-decoration:none;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px}.fb b{display:block;font-size:17px}.fb small{font-size:13px;opacity:.92}
+  .nt{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .nt div{flex:1;min-width:0}.nt small{display:block;color:#6b6880;font-size:13px}.nt b{display:block;color:#2A2160;font-size:15.5px}.nt span{font-size:22px;color:#9a97ad}
+  .nt.pin{background:#FFF6D6}.nt.pin small{color:#9a6b00}.nt.imp{background:#FDE8E8;border:2px solid #D93A3A}.nt.imp small{color:#C62828;font-weight:700}.nt.imp b{color:#B71C1C}
+  .btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-size:15.5px;font-weight:800;border-radius:12px;padding:12px;margin-top:10px;border:0;cursor:pointer}
+  .b1{background:#2A2160;color:#fff}.bg{background:#1F8A5B;color:#fff}.bp{background:#FFF6D6;color:#9a6b00;border:1.5px solid #E8C24A}.bw{background:#fff;color:#6b6880;border:1.5px solid #d5d3de}
+  .bz{background:#2D8CFF;color:#fff;font-size:17px;padding:15px;border-radius:14px;margin-top:16px}.bz.gray{background:#B9BCC6}.bz small{display:block;font-size:12px;font-weight:400}
+  .back{font:inherit;font-size:14px;font-weight:700;color:#2A2160;background:none;border:0;padding:4px 0 10px;cursor:pointer}
+  .seg{display:flex;gap:8px;margin-top:10px}.seg button{flex:1;font:inherit;font-size:16px;font-weight:800;padding:12px 0;border-radius:10px;border:1.5px solid #CFCBE0;background:#F1F0F6;color:#2A2160;cursor:pointer}.seg button.on{background:#2A2160;border-color:#2A2160;color:#fff}
+  .qa b{display:block;color:#2A2160;margin-top:12px}.qa div{line-height:1.7}
+  .muted{color:#6b6880;font-size:13.5px}.ok{color:#0d7a50;font-weight:800;text-align:center;margin-top:10px}.flash{background:#2A2160;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 </style>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
@@ -30,61 +58,176 @@
   <button id="fwd" disabled>進む<span>›</span></button>
   <button id="close" class="x">✕ トークに戻る</button>
 </div>
-<div id="frames"><div class="box" id="load"><div class="spin"></div><div id="msg">読み込んでいます…</div></div></div>
+<div id="hub"><header><div class="tabs" id="tabs"></div><div id="upd">最新の内容に更新しています…</div></header><main id="v"></main></div>
+<div id="frames"></div>
+<div class="box" id="load"><div class="spin"></div><div id="msg">読み込んでいます…</div></div>
 <script>
   // ===== ここだけ書きかえる =====
   var LIFF_ID = '2012964576-OLGnkxTD';   // 例：2001234567-AbCdEfGh
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbz_5BdqBF6pjEK0n4P50Wf56LByQ41imsIADYxbu9UIsuL4l0xi2elOENhi9-xECkkJ/exec';
   // =============================
-  // 学内塾の中継ページ：LINEで「だれが押したか」を確かめてから、学内塾のページをこの枠の中に開きます（記録や個人情報はここにはありません）
-  // 枠の中に開くので、Googleの「このアプリケーションは…」の帯は出ません。上の［戻る］［進む］で、開いたページを行き来できます。
+  // 学内塾の中継ページ（EdOM）：画面はここで描き、中身（記録・お知らせ）は学内塾のシステムから受け取ります。
+  // 速く開くために、この家庭の前回の中身をこのスマホに残しておき、まずそれを出して、すぐ最新に入れ替えます（名前は入っていません）。
 
-  var STACK = [], POS = -1, KEEP = 8;   // 開いたページ（枠）を8つまで覚えておく。戻ると、さっきの画面がそのまま出る
-  var box = document.getElementById('load'), fr = document.getElementById('frames');
-  function show(t, spin) { box.style.display = 'flex'; box.querySelector('.spin').style.display = spin ? 'block' : 'none'; document.getElementById('msg').textContent = t; }
+  var T0 = Date.now(), PERF = { c: null, f: null };
+  var TAB = 'today', D = null, DET = null, FLASH = '', T = '', TOK = '';
+  var TABS = [['today','日','今日','#D93A3A'],['week','週','今週','#2F6FD1'],['month','記','学習記録','#1E8A5A'],['cal','カ','カレンダー','#E0801A'],['prints','プ','プリント','#3A8A9A'],['dist','お','お知らせ','#7048C0'],['set','設','設定','#80848E']];
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function sec(){ return Math.round((window.performance && performance.now ? performance.now() : Date.now() - T0) / 100) / 10; }   // ページを開き始めてからの秒数
+  function store(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+  /* ---------- 画面の行き来（いちばん下が学内塾のページ、その上に開いたページを重ねる） ---------- */
+  var STACK = ['hub'], POS = 0, KEEP = 8, box = $('load');
+  function show(t, spin) { box.style.display = 'flex'; box.querySelector('.spin').style.display = spin ? 'block' : 'none'; $('msg').textContent = t; }
   function paint() {
-    STACK.forEach(function (f, i) { f.className = i === POS ? 'on' : ''; });
-    document.getElementById('back').disabled = POS <= 0;
-    document.getElementById('fwd').disabled = POS >= STACK.length - 1;
-    var cur = STACK[POS]; box.style.display = cur && !cur.ready ? 'flex' : 'none';
+    $('hub').style.display = POS === 0 ? 'block' : 'none'; $('frames').style.display = POS === 0 ? 'none' : 'block';
+    STACK.forEach(function (f, i) { if (i) f.className = i === POS ? 'on' : ''; });
+    $('back').disabled = POS <= 0; $('fwd').disabled = POS >= STACK.length - 1;
+    var cur = STACK[POS]; if (POS === 0 ? D : cur.ready) box.style.display = 'none'; else if (POS) show('読み込んでいます…', true);
   }
   function go(url) {
     STACK.slice(POS + 1).forEach(function (f) { f.remove(); }); STACK = STACK.slice(0, POS + 1);   // 戻ったあとに別のページへ行くと、「進む」先は消える
-    var f = document.createElement('iframe'); f.src = url; f.ready = false;
-    f.setAttribute('allow', 'clipboard-write; fullscreen');
+    var f = document.createElement('iframe'); f.src = url; f.ready = false; f.setAttribute('allow', 'clipboard-write; fullscreen');
     f.onload = function () { f.ready = true; paint(); };
-    fr.appendChild(f); STACK.push(f); POS = STACK.length - 1;
-    while (STACK.length > KEEP) { STACK.shift().remove(); POS--; }
-    show('読み込んでいます…', true); paint();
+    $('frames').appendChild(f); STACK.push(f); POS = STACK.length - 1;
+    while (STACK.length > KEEP) { STACK.splice(1, 1)[0].remove(); POS--; }
+    paint();
   }
-  document.getElementById('back').onclick = function () { if (POS > 0) { POS--; paint(); } };
-  document.getElementById('fwd').onclick = function () { if (POS < STACK.length - 1) { POS++; paint(); } };
-  document.getElementById('close').onclick = function () {
-    try { if (window.liff && liff.isInClient()) { liff.closeWindow(); return; } } catch (e) {}
-    show('LINEのトーク画面に戻ってください。', false);
-  };
-  // 学内塾のページから届く合図：hello（枠の中にいるか）／go（学内塾のページを枠の中で開く）／open（ドライブなど外のページを開く）
+  function openOut(u) { try { liff.openWindow({ url: u, external: false }); } catch (e) { location.href = u; } }   // ドライブ・Zoom など、学内塾の外のページ
+  $('back').onclick = function () { if (POS > 0) { POS--; paint(); } };
+  $('fwd').onclick = function () { if (POS < STACK.length - 1) { POS++; paint(); } };
+  $('close').onclick = function () { try { if (window.liff && liff.isInClient()) { liff.closeWindow(); return; } } catch (e) {} show('LINEのトーク画面に戻ってください。', false); };
+  // 開いたページ（ファイルの画面など）から届く合図
   window.addEventListener('message', function (e) {
     if (!/\.googleusercontent\.com$/.test(e.origin) || !e.data || !e.data.gk) return;
     if (e.data.gk === 'hello') { try { e.source.postMessage({ gk: 'shell' }, e.origin); } catch (er) {} return; }
     var u = String(e.data.url || '');
     if (e.data.gk === 'go' && u.indexOf(GAS_URL) === 0) go(u);
-    else if (e.data.gk === 'open' && /^https:\/\//.test(u)) { try { liff.openWindow({ url: u, external: false }); } catch (er) { location.href = u; } }
+    else if (e.data.gk === 'open' && /^https:\/\//.test(u)) openOut(u);
   });
+  // 学内塾のページの中のリンク：学内塾のページは枠の中で、外のページはLINEの中の別画面で開く
+  $('hub').addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return; e.preventDefault();
+    var u = a.href; if (u.indexOf(GAS_URL) === 0) go(u); else if (/^https:\/\//.test(u)) openOut(u);
+  });
+
+  /* ---------- 学内塾のシステムとのやりとり ---------- */
+  function getJ(q) { return fetch(GAS_URL + '?' + q, { cache: 'no-store' }).then(function (r) { return r.json(); }); }
+  function api(a, id) { return getJ('j=act&t=' + encodeURIComponent(T) + '&a=' + encodeURIComponent(a) + '&id=' + encodeURIComponent(id || '')).then(function (r) { if (r && r.err) throw new Error(r.err); return r; }); }
+  function quiet(a, id) { if (T) api(a, id).catch(function () {}); }
+  function save() { if (D) store('gk_d', JSON.stringify({ at: Date.now(), d: D })); }
+
+  /* ---------- 学内塾のページを描く ---------- */
+  function drawTabs(){
+    var tb = $('tabs'); tb.className = 'tabs ' + ({'大':'L','小':'S'}[D.tsize] || '');
+    tb.innerHTML = TABS.map(function(x){ var nw = (x[0] === 'dist' && D.newDist) || (x[0] === 'month' && D.newStudy);
+      return '<button data-t="' + x[0] + '" class="' + (x[0] === TAB ? 'on' : '') + '"><i style="background:' + x[3] + '">' + x[1] + '</i>' + x[2] + (nw ? '<span class="nw">NEW</span>' : '') + '</button>'; }).join('');
+    [].forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.onclick = function(){ TAB = b.dataset.t; DET = null; FLASH = '';
+      if (TAB === 'dist' && D.newDist) { D.newDist = false; quiet('seen', 'dist'); }
+      else if (TAB === 'month' && D.newStudy) { D.newStudy = false; quiet('seen', 'month'); }
+      else quiet('seen', TAB);
+      save(); draw(); $('hub').scrollTop = 0; }; });
+  }
+  function fbtn(href, label, sub, color){ return '<a class="fb" href="' + esc(href) + '" style="background:' + color + '"><b>' + label + '</b><small>' + sub + '</small></a>'; }
+  function early(x){ return !!(x.link && (x.link.atMs ? Date.now() < x.link.atMs : x.link.early)); }
+  function draw(){
+    if (!D) return; drawTabs();
+    var v = $('v'), h = FLASH ? '<div class="flash">' + esc(FLASH) + '</div>' : '';
+    if (TAB === 'today' || TAB === 'week') h += '<div class="card pre">' + esc(TAB === 'today' ? D.today : D.week) + '</div>';
+    else if (TAB === 'month') h += '<h2>学習記録</h2>' + fbtn(D.study + '&v=att', '① 出席状況', '月ごとの利用日数・自習・講習の出席状況', '#1F8A5B') + fbtn(D.study + '&v=kadai', '② 課題状況', '居残り課題・プリントの取り組み状況', '#2D6FD1') +
+      fbtn(D.study + '&v=mendan', '③ 面談記録', '試験ごとの振り返り面談の記録', '#C8467A') + (D.kobe ? fbtn(D.study + '&v=kobe', '④ 個別指導', '個別指導の記録（お申し込みの方）', '#6A3FB5') : '');
+    else if (TAB === 'prints') h += '<h2>プリント</h2>' + fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
+    else if (TAB === 'cal') h += '<h2>学内塾カレンダー</h2>' + (D.cal.length ? D.cal.map(function(x){ return x.url ? '<a class="btn b1" href="' + esc(x.url) + '">' + esc(x.title) + 'を開く</a>' : '<div class="card"><b>' + esc(x.title) + '</b><div class="pre">' + esc(x.body) + '</div></div>'; }).join('') : '<p class="muted">カレンダーは、まだ掲載されていません。</p>') +
+      (D.rsv ? '<a class="btn" style="background:#E0801A;color:#fff;margin-top:16px" href="' + esc(D.rsv) + '">✓ 出席する講習を選ぶ</a>' : '');
+    else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">学内の講習に出席した日に、「本日、講習「〇〇」を受講しました」とLINEでお知らせします。</div>' +
+        '<div class="seg"><button data-act="notify" data-v="on" class="' + (D.notify ? 'on' : '') + '">ON</button><button data-act="notify" data-v="off" class="' + (D.notify ? '' : 'on') + '">OFF</button></div></div>' +
+        '<div class="card"><b style="color:#2A2160;font-size:16px">🔠 このページの上のボタン</b><div class="muted" style="margin-top:4px">このページのいちばん上に並ぶボタンの大きさです。「大」は2段に並びます。</div><div class="seg">' +
+          ['大','中','小'].map(function(k){ return '<button data-act="tsize" data-v="' + k + '" class="' + (k === D.tsize ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' +
+        (D.sizes && D.sizes.length > 1 ? '<div class="card"><b style="color:#2A2160;font-size:16px">📐 トーク画面のメニューのサイズ</b><div class="muted" style="margin-top:4px">画面下のメニューの大きさです。小さくすると、トークが広く見えます。</div><div class="seg">' +
+          D.sizes.map(function(k){ return '<button data-act="size" data-v="' + k + '" class="' + (k === D.size ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' : '') +
+        '<div class="card qa"><b style="font-size:16px;margin-top:0">❓ 使い方・よくある質問</b>' + (D.faq || []).map(function(x){ return '<b>Q. ' + esc(x[0]) + '</b><div>' + esc(x[1]) + '</div>'; }).join('') +
+        (D.guide ? '<a class="btn b1" href="' + esc(D.guide) + '">📄 使い方の案内を開く</a>' : '') + '</div>';
+    else if (TAB === 'dist' && DET) h += detail(DET);
+    else if (TAB === 'dist') h += '<h2>お知らせ</h2>' + (D.notices.length ? '<p class="muted" style="margin:-4px 2px 10px">件名を押すと、くわしい内容が見られます。</p>' + D.notices.map(function(x){
+        return '<div class="nt' + (x.important ? ' imp' : x.pin ? ' pin' : '') + '" data-id="' + esc(x.id) + '"><div><small>' + (x.important ? '❗重要　' : '') + (x.pin ? '📌 ' : '') + esc(x.when) + '</small><b>' + esc(x.title) + (x.file ? '　📎' : '') + (x.link ? '　🔗' : '') + '</b></div><span>›</span></div>'; }).join('') : '<p class="muted">掲載中のお知らせはありません。</p>');
+    v.innerHTML = h;
+    [].forEach.call(v.querySelectorAll('.nt'), function(el){ el.onclick = function(){ DET = D.notices.filter(function(x){ return x.id === el.dataset.id; })[0]; FLASH = ''; draw(); $('hub').scrollTop = 0; quiet('open', DET.id); }; });
+    [].forEach.call(v.querySelectorAll('[data-act]'), function(b){ b.onclick = function(){ if (b.dataset.v) setAct(b.dataset.act, b.dataset.v); else act(b.dataset.act); }; });
+  }
+  function detail(x){
+    var h = '<button class="back" data-act="back">‹ お知らせの一覧</button><div class="card"><div class="muted" style="font-weight:700;' + (x.important ? 'color:#C62828' : '') + '">' + (x.important ? '❗ 重要なお知らせ' : '📣 お知らせ') + '</div>' +
+      '<h2 style="margin:4px 0">' + esc(x.title) + '</h2><div class="muted">' + esc(x.when) + (x.to ? '　（' + esc(x.to) + 'まで掲載）' : '') + '</div><hr style="border:0;border-top:1px solid #e3e1ea;margin:10px 0">' +
+      (x.body ? '<div class="pre">' + esc(x.body) + '</div>' : '<p class="muted">（本文はありません）</p>') +
+      (x.file ? '<a class="btn b1" href="' + esc(x.file.url) + '">' + esc(x.file.label) + '</a>' : '') +
+      (x.ack ? (x.acked ? '<div class="ok">✓ 確認済みです</div>' : '<button class="btn bg" data-act="ack">✓ 確認しました</button>') : '') +
+      (x.staffPin ? '<div class="muted" style="text-align:center;margin-top:10px;color:#9a6b00">📌 学内塾がピン留めしています</div>' : '<button class="btn ' + (x.mine ? 'bw' : 'bp') + '" data-act="' + (x.mine ? 'unpin' : 'pin') + '">' + (x.mine ? 'ピンを外す' : '📌 ピン留めする') + '</button>') +
+      (x.link ? (early(x) ? '<button class="btn bz gray" data-act="link">' + esc(x.link.label) + '<small>' + esc(x.link.at) + 'から押せます</small></button>' : '<a class="btn bz" href="' + esc(x.link.url) + '">' + esc(x.link.label) + '</a>') : '');
+    return h + '</div>';
+  }
+  function setAct(a, val){
+    if (a === 'notify') D.notify = val === 'on'; else if (a === 'tsize') D.tsize = val; else D.size = val; FLASH = '変更しています…'; save(); draw();
+    api(a, val).then(function(r){ FLASH = (r && r.msg) || ''; draw(); }).catch(function(e){ FLASH = (e && e.message) || 'うまくいきませんでした。'; draw(); });
+  }
+  function act(a){
+    var x = DET; if (a === 'back') { DET = null; FLASH = ''; draw(); return; }
+    if (a === 'link') { if (!early(x)) { draw(); return; } FLASH = '⏰ ' + x.link.at + 'から参加できます（定刻の5分前から）。時間になったら、もう一度押してください。'; draw(); return; }
+    api(a, x.id).then(function(r){
+      if (r && r.msg) FLASH = r.msg;
+      else if (a === 'ack') { x.acked = true; FLASH = '「' + x.title + '」を確認しました。ありがとうございます。'; }
+      else if (a === 'pin' || a === 'unpin') { x.mine = a === 'pin'; x.pin = x.mine || x.staffPin; FLASH = x.mine ? '📌 ピン留めしました。お知らせの一覧のいちばん上に出ます。' : 'ピン留めを外しました。';
+        D.notices.sort(function(p, q){ return (q.important ? 2 : 0) + (q.pin ? 1 : 0) - (p.important ? 2 : 0) - (p.pin ? 1 : 0); }); }
+      save(); draw();
+    }).catch(function(e){ FLASH = (e && e.message) || 'うまくいきませんでした。'; draw(); });
+  }
+
+  /* ---------- 開く：前回の中身をすぐ出す → 最新を受け取って入れ替える ---------- */
   function tabOf() {
     var p = new URLSearchParams(location.search), to = p.get('to');
     if (!to && p.get('liff.state')) { try { to = new URLSearchParams(decodeURIComponent(p.get('liff.state')).replace(/^[^?]*\?/, '')).get('to'); } catch (e) {} }
     return ['today', 'week', 'month', 'cal', 'prints', 'dist', 'set'].indexOf(to) >= 0 ? to : 'today';
   }
+  function uidOf(h) { try { var b = h.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'); return atob(b + '==='.slice((b.length + 3) % 4)).split('\t')[1] || ''; } catch (e) { return ''; } }
+  var RUN = 0;
+  function fetchHub(q, via) {
+    var run = ++RUN;
+    getJ('j=hub&' + q + '&to=' + TAB).then(function (r) {
+      if (run !== RUN) return;   // あとから別の問い合わせを始めたときは、古い答えは使わない
+      if (!r || !r.ok) {
+        if (r && r.auth && via === 'h') { H = ''; T = ''; store('gk_h', null); if (TOK) fetchHub('lf=' + encodeURIComponent(TOK), 'lf'); return; }   // 覚えていたしるしが使えない → LINEの確認で開く
+        D = null; $('upd').className = ''; show((r && r.msg) || '開けませんでした。', false); return;
+      }
+      T = H = r.t; store('gk_h', r.t);
+      var id = DET && DET.id; D = r.d; if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; if (id) DET = D.notices.filter(function (x) { return x.id === id; })[0] || null;
+      save(); $('upd').className = ''; draw(); paint();
+      if (PERF.f == null) { PERF.f = sec();
+        quiet('perf', (PERF.c != null ? 'c=' + PERF.c + ',' : '') + 'f=' + PERF.f + ',s=' + Math.round((r.ms || 0) / 100) / 10 + ',v=' + via + ',t=' + TAB); }
+    }).catch(function () {
+      if (run !== RUN) return;
+      if (D) { $('upd').textContent = '通信できませんでした。前回の内容を表示しています。'; } else show('通信できませんでした。電波のよいところで、もう一度開いてください。', false);
+    });
+  }
+  TAB = tabOf();
+  var H = load('gk_h');
+  if (H && uidOf(H)) {   // 2回目から：前回の中身をすぐ出して、同時に最新を取りに行く（LINEの確認は待たない）
+    T = H;
+    try { var c = JSON.parse(load('gk_d') || 'null'); if (c && c.d) { D = c.d; if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; $('upd').className = 'on'; draw(); PERF.c = sec(); } } catch (e) {}
+    fetchHub('h=' + encodeURIComponent(H), 'h');
+  } else H = '';
+  paint();
   if (typeof liff === 'undefined') {   // LINEの部品が読めない（プレビュー・通信の制限など）
-    show('このページは、LINEの公式アカウントのメニューから開いてください。', false);
+    if (!H) show('このページは、LINEの公式アカウントのメニューから開いてください。', false);
   } else liff.init({ liffId: LIFF_ID }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
-    var tok = liff.getIDToken();
-    if (!tok) { show('開けませんでした（LIFFの設定で「openid」を有効にしてください）。', false); return; }
-    go(GAS_URL + '?lf=' + encodeURIComponent(tok) + '&to=' + tabOf());
-  }).catch(function (e) {
-    show('開けませんでした。LINEのトーク画面に戻り、メニューのボタンをもう一度押してください。', false);
+    TOK = liff.getIDToken() || '';
+    if (!TOK) { if (!D) show('開けませんでした（LIFFの設定で「openid」を有効にしてください）。', false); return; }
+    var me = ''; try { me = (liff.getDecodedIDToken() || {}).sub || ''; } catch (e) {}
+    if (H && me && me === uidOf(H)) return;   // 覚えていたしるしと同じ人：そのまま
+    if (H || D) { store('gk_d', null); store('gk_h', null); D = null; DET = null; H = ''; T = ''; $('upd').className = ''; paint(); }   // 別の人だった：前の人の中身は消す
+    fetchHub('lf=' + encodeURIComponent(TOK), 'lf');
+  }).catch(function () {
+    if (!D) show('開けませんでした。LINEのトーク画面に戻り、メニューのボタンをもう一度押してください。', false);
   });
 </script>
 </body>
