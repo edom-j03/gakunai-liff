@@ -40,7 +40,7 @@
   .pre{white-space:pre-wrap;line-height:1.75;font-size:15.5px}
   .fb{display:block;text-decoration:none;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px}.fb b{display:block;font-size:17px}.fb small{font-size:13px;opacity:.92}
   .nt{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-  .nt div{flex:1;min-width:0}.nt small{display:block;color:#6b6880;font-size:13px}.nt b{display:block;color:#2A2160;font-size:15.5px}.nt span{font-size:22px;color:#9a97ad}
+  .nt div{flex:1;min-width:0}.nt small{display:block;color:#6b6880;font-size:13px}.nt b{display:block;color:#2A2160;font-size:15.5px}.nt > span{font-size:22px;color:#9a97ad}
   .nt.pin{background:#FFF6D6}.nt.pin small{color:#9a6b00}.nt.imp{background:#FDE8E8;border:2px solid #D93A3A}.nt.imp small{color:#C62828;font-weight:700}.nt.imp b{color:#B71C1C}
   .btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-size:15.5px;font-weight:800;border-radius:12px;padding:12px;margin-top:10px;border:0;cursor:pointer}
   .b1{background:#2A2160;color:#fff}.bg{background:#1F8A5B;color:#fff}.bp{background:#FFF6D6;color:#9a6b00;border:1.5px solid #E8C24A}.bw{background:#fff;color:#6b6880;border:1.5px solid #d5d3de}
@@ -70,6 +70,8 @@
   // 学内塾の中継ページ（EdOM）：画面はここで描き、中身（記録・お知らせ）は学内塾のシステムから受け取ります。
   // 速く開くために、この家庭の前回の中身をこのスマホに残しておき、まずそれを出して、すぐ最新に入れ替えます（名前は入っていません）。
 
+  // ほかのサイトの枠の中に入れられたときは動かさない（だまして押させる手口を防ぐ）。LINEの中では、いつも枠なしで開く
+  if (window.top !== window.self) { document.body.innerHTML = ''; throw new Error('framed'); }
   var T0 = Date.now(), PERF = { c: null, f: null };
   var TAB = 'today', D = null, DET = null, FLASH = '', T = '', TOK = '';
   var TABS = [['today','日','今日','#D93A3A'],['week','週','今週','#2F6FD1'],['month','記','学習記録','#1E8A5A'],['cal','カ','カレンダー','#E0801A'],['prints','プ','プリント','#3A8A9A'],['dist','お','お知らせ','#7048C0'],['set','設','設定','#80848E']];
@@ -223,6 +225,14 @@
     SUB = ''; if (u) go(u);
   }
   function uidOf(h) { try { var b = h.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'); return atob(b + '==='.slice((b.length + 3) % 4)).split('\t')[1] || ''; } catch (e) { return ''; } }
+  // 覚えているしるしが、まだ使えそうか（v1.67：しるしは30日の期限つき）。昔の形・期限切れのものは使わず、LINEの確認で開き直す（前回の中身のリンクも古いので出さない）
+  function fresh(h) {
+    try { var b = h.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), f = atob(b + '==='.slice((b.length + 3) % 4)).split('\t');
+      if (f.length < 4 || !/^\d{8}$/.test(f[2])) return false;
+      var d = new Date(Date.now() + 9 * 3600e3);   // 日本の日付
+      return Number(f[2]) >= d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+    } catch (e) { return false; }
+  }
   var RUN = 0;
   function fetchHub(q, via) {
     var run = ++RUN;
@@ -230,7 +240,8 @@
       if (run !== RUN) return;   // あとから別の問い合わせを始めたときは、古い答えは使わない
       if (!r || !r.ok) {
         if (r && r.auth && via === 'h') { H = ''; T = ''; store('gk_h', null); if (TOK) fetchHub('lf=' + encodeURIComponent(TOK), 'lf'); return; }   // 覚えていたしるしが使えない → LINEの確認で開く
-        D = null; $('upd').className = ''; show((r && r.msg) || '開けませんでした。', false); return;
+        if (r && (r.gone || r.auth)) { store('gk_d', null); store('gk_h', null); H = ''; T = ''; }   // 登録が解除された・しるしが使えない：このスマホに残した中身も消す
+        D = null; DET = null; $('v').innerHTML = ''; $('tabs').innerHTML = ''; $('upd').className = ''; show((r && r.msg) || '開けませんでした。', false); return;
       }
       T = H = r.t; store('gk_h', r.t);
       var id = DET && DET.id; D = r.d; if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; if (id) DET = D.notices.filter(function (x) { return x.id === id; })[0] || null;
@@ -244,6 +255,7 @@
   }
   TAB = tabOf(); SUB = qp('sub');
   var H = load('gk_h');
+  if (H && !fresh(H)) { store('gk_d', null); store('gk_h', null); H = ''; }   // 期限切れ・昔の形：前回の中身ごと捨てる
   if (H && uidOf(H)) {   // 2回目から：前回の中身をすぐ出して、同時に最新を取りに行く（LINEの確認は待たない）
     T = H;
     try { var c = JSON.parse(load('gk_d') || 'null'); if (c && c.d) { D = c.d; if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; $('upd').className = 'on'; draw(); PERF.c = sec(); trySub(); } } catch (e) {}
@@ -264,14 +276,14 @@
     if (!D) show('開けませんでした。LINEのトーク画面に戻り、メニューのボタンをもう一度押してください。', false);
   });
 </script>
-<style>.cn{display:inline-flex;align-items:center;justify-content:center;width:1.22em;height:1.22em;border:.11em solid currentColor;border-radius:50%;font-size:.86em;font-weight:800;line-height:1;margin-right:.28em;vertical-align:.06em;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;box-sizing:border-box;font-feature-settings:"tnum"}</style>
+<style>cn-b{display:inline-flex;flex:none;align-items:center;justify-content:center;width:1.22em;height:1.22em;border:.11em solid currentColor;border-radius:50%;font-size:.86em;font-weight:800;line-height:1;margin-right:.28em;vertical-align:.06em;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;box-sizing:border-box;font-feature-settings:"tnum"}</style>
 <script>(function(){ /* ①②③ を、ほかの文字と同じ太さの丸数字にそろえる */
 var RE = /[①-⑨]/;
 function fix(root){ var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list = [], n;
   while ((n = w.nextNode())) { if (RE.test(n.nodeValue) && !(n.parentNode && /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentNode.nodeName))) list.push(n); }
   list.forEach(function(t){ var f = document.createDocumentFragment(), s = t.nodeValue, i, last = 0;
     for (i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c >= 0x2460 && c <= 0x2468) { if (i > last) f.appendChild(document.createTextNode(s.slice(last, i)));
-      var b = document.createElement('span'); b.className = 'cn'; b.textContent = String(c - 0x245F); f.appendChild(b); last = i + 1; if (s.charAt(last) === ' ' || s.charAt(last) === '\u3000') last++; } }
+      var b = document.createElement('cn-b'); b.textContent = String(c - 0x245F); f.appendChild(b); last = i + 1; if (s.charAt(last) === ' ' || s.charAt(last) === '\u3000') last++; } }
     if (last < s.length) f.appendChild(document.createTextNode(s.slice(last))); t.parentNode.replaceChild(f, t); }); }
 function go(){ fix(document.body); new MutationObserver(function(ms){ ms.forEach(function(m){ [].forEach.call(m.addedNodes, function(x){ if (x.nodeType === 1) fix(x); else if (x.nodeType === 3 && x.parentNode && RE.test(x.nodeValue)) fix(x.parentNode); }); if (m.type === 'characterData' && m.target.parentNode) fix(m.target.parentNode); }); }).observe(document.body, { childList: true, subtree: true, characterData: true }); }
 if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); })();</script>
