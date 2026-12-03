@@ -88,11 +88,23 @@
     $('back').disabled = POS <= 0; $('fwd').disabled = POS >= STACK.length - 1;
     var cur = STACK[POS]; if (POS === 0 ? D : cur.ready) box.style.display = 'none'; else if (POS) show('読み込んでいます…', true);
   }
-  function go(url) {
-    STACK.slice(POS + 1).forEach(function (f) { f.remove(); }); STACK = STACK.slice(0, POS + 1);   // 戻ったあとに別のページへ行くと、「進む」先は消える
-    var f = document.createElement('iframe'); f.src = url; f.ready = false; f.setAttribute('allow', 'clipboard-write; fullscreen');
+  // 先読み：タブを開いたら、そこから開きそうなページを裏で読み込んでおく（押したときにすぐ出る）
+  //   学習記録 → ①出席状況／プリント → ①〜③／カレンダー → カレンダーのファイル・出席する講習を選ぶ／お知らせ → 開いたお知らせのファイル
+  var PRE = {};
+  function preload(url, onShow) {
+    if (!url || PRE[url] || STACK.some(function (f) { return f.url === url; })) return;
+    var f = document.createElement('iframe'); f.src = url + '&pre=1'; f.url = url; f.onShow = onShow; f.ready = false; f.setAttribute('allow', 'clipboard-write; fullscreen');
     f.onload = function () { f.ready = true; paint(); };
-    $('frames').appendChild(f); STACK.push(f); POS = STACK.length - 1;
+    $('frames').appendChild(f); PRE[url] = f;
+  }
+  function go(url) {
+    if (STACK[POS + 1] && STACK[POS + 1].url === url) { POS++; paint(); return; }   // さっき開いたページ：そのまま進む
+    STACK.slice(POS + 1).forEach(function (f) { f.remove(); }); STACK = STACK.slice(0, POS + 1);   // 戻ったあとに別のページへ行くと、「進む」先は消える
+    var f = PRE[url];
+    if (f) { delete PRE[url]; if (f.onShow) f.onShow(); else { var m = /[?&]v=(\w+)/.exec(url); if (m) quiet('page', m[1]); } }   // 先読みしておいたページ：見せたことを記録
+    else { f = document.createElement('iframe'); f.src = url; f.url = url; f.ready = false; f.setAttribute('allow', 'clipboard-write; fullscreen');
+      f.onload = function () { f.ready = true; paint(); }; }
+    if (!f.parentNode) $('frames').appendChild(f); STACK.push(f); POS = STACK.length - 1;
     while (STACK.length > KEEP) { STACK.splice(1, 1)[0].remove(); POS--; }
     paint();
   }
@@ -133,8 +145,15 @@
   }
   function fbtn(href, label, sub, color){ return '<a class="fb" href="' + esc(href) + '" style="background:' + color + '"><b>' + label + '</b><small>' + sub + '</small></a>'; }
   function early(x){ return !!(x.link && (x.link.atMs ? Date.now() < x.link.atMs : x.link.early)); }
+  function preloadTab(){
+    if (!D) return;
+    if (TAB === 'month' && D.study) preload(D.study + '&v=att');
+    else if (TAB === 'prints' && D.print) ['les', 'asg', 'self'].forEach(function (v) { preload(D.print + '&v=' + v); });
+    else if (TAB === 'cal') { (D.cal || []).forEach(function (x) { if (x.url && x.id) preload(x.url, function () { quiet('file', x.id); }); }); if (D.rsv) preload(D.rsv); }
+    else if (TAB === 'dist' && DET && DET.file) { var id = DET.id; preload(DET.file.url, function () { quiet('file', id); }); }
+  }
   function draw(){
-    if (!D) return; drawTabs();
+    if (!D) return; drawTabs(); setTimeout(preloadTab, 0);
     var v = $('v'), h = FLASH && !(TAB === 'dist' && DET) ? '<div class="flash">' + esc(FLASH) + '</div>' : '';
     if (TAB === 'today' || TAB === 'week') h += '<div class="card pre">' + esc(TAB === 'today' ? D.today : D.week) + '</div>';
     else if (TAB === 'month') h += '<h2>学習記録</h2>' + fbtn(D.study + '&v=att', '① 出席状況', '月ごとの利用日数・自習・講習の出席状況', '#1F8A5B') + fbtn(D.study + '&v=kadai', '② 課題状況', '居残り課題・プリントの取り組み状況', '#2D6FD1') +
@@ -245,5 +264,16 @@
     if (!D) show('開けませんでした。LINEのトーク画面に戻り、メニューのボタンをもう一度押してください。', false);
   });
 </script>
+<style>.cn{display:inline-flex;align-items:center;justify-content:center;width:1.22em;height:1.22em;border:.11em solid currentColor;border-radius:50%;font-size:.86em;font-weight:800;line-height:1;margin-right:.28em;vertical-align:.06em;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;box-sizing:border-box;font-feature-settings:"tnum"}</style>
+<script>(function(){ /* ①②③ を、ほかの文字と同じ太さの丸数字にそろえる */
+var RE = /[①-⑨]/;
+function fix(root){ var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list = [], n;
+  while ((n = w.nextNode())) { if (RE.test(n.nodeValue) && !(n.parentNode && /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentNode.nodeName))) list.push(n); }
+  list.forEach(function(t){ var f = document.createDocumentFragment(), s = t.nodeValue, i, last = 0;
+    for (i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c >= 0x2460 && c <= 0x2468) { if (i > last) f.appendChild(document.createTextNode(s.slice(last, i)));
+      var b = document.createElement('span'); b.className = 'cn'; b.textContent = String(c - 0x245F); f.appendChild(b); last = i + 1; if (s.charAt(last) === ' ' || s.charAt(last) === '\u3000') last++; } }
+    if (last < s.length) f.appendChild(document.createTextNode(s.slice(last))); t.parentNode.replaceChild(f, t); }); }
+function go(){ fix(document.body); new MutationObserver(function(ms){ ms.forEach(function(m){ [].forEach.call(m.addedNodes, function(x){ if (x.nodeType === 1) fix(x); else if (x.nodeType === 3 && x.parentNode && RE.test(x.nodeValue)) fix(x.parentNode); }); if (m.type === 'characterData' && m.target.parentNode) fix(m.target.parentNode); }); }).observe(document.body, { childList: true, subtree: true, characterData: true }); }
+if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); })();</script>
 </body>
 </html>
