@@ -23,6 +23,10 @@
   .box{position:fixed;top:47px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px;line-height:1.8;z-index:20;background:#f4f3f8;color:#2A2160}
   .spin{width:36px;height:36px;margin:0 auto 14px;border:4px solid #d5d3de;border-top-color:#2A2160;border-radius:50%;animation:s .8s linear infinite}
   @keyframes s{to{transform:rotate(360deg)}}
+  /* 最初の確認（v1.79n）：「○年○組○番のお子さんで合っていますか？」 */
+  #msg{width:100%;max-width:340px}#msg .kq{font-size:19px;font-weight:800;margin:10px 0 4px}#msg .ks{font-size:14px;color:#5a5670}
+  #msg button{display:block;width:100%;min-width:260px;margin-top:12px;font:inherit;font-size:17px;font-weight:800;border-radius:12px;padding:13px;border:0;cursor:pointer}
+  #msg .ky{background:#2A2160;color:#fff}#msg .kn{background:#fff;color:#B3261E;border:1.5px solid #E2B9B5}#msg .kb{background:#f1f0f6;color:#2A2160}
   /* ここから下は、学内塾のページ（タブ・カード）の見た目 */
   header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e3e1ea;padding:8px 3px 6px}
   .tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
@@ -163,7 +167,7 @@
     else if (TAB === 'prints') h += '<h2>プリント</h2>' + fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
     else if (TAB === 'cal') h += '<h2>学内塾カレンダー</h2>' + (D.cal.length ? D.cal.map(function(x){ return x.url ? '<a class="btn b1" href="' + esc(x.url) + '">' + esc(x.title) + 'を開く</a>' : '<div class="card"><b>' + esc(x.title) + '</b><div class="pre">' + esc(x.body) + '</div></div>'; }).join('') : '<p class="muted">カレンダーは、まだ掲載されていません。</p>') +
       (D.rsv ? '<a class="btn" style="background:#E0801A;color:#fff;margin-top:16px" href="' + esc(D.rsv) + '">✓ 出席する講習を選ぶ</a>' : '');
-    else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">学内の講習に出席した日に、「本日、講習「〇〇」を受講しました」とLINEでお知らせします。</div>' +
+    else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">講習や自習室に来た日に、学内塾が終わったあと、その日の記録を「1日のまとめ」として1通のLINEでお知らせします。OFFにしても、［今日の記録］で見られます。</div>' +
         '<div class="seg"><button data-act="notify" data-v="on" class="' + (D.notify ? 'on' : '') + '">ON</button><button data-act="notify" data-v="off" class="' + (D.notify ? '' : 'on') + '">OFF</button></div></div>' +
         '<div class="card"><b style="color:#2A2160;font-size:16px">🔠 このページの上のボタン</b><div class="muted" style="margin-top:4px">このページのいちばん上に並ぶボタンの大きさです。「大」は2段に並びます。</div><div class="seg">' +
           ['大','中','小'].map(function(k){ return '<button data-act="tsize" data-v="' + k + '" class="' + (k === D.tsize ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' +
@@ -238,6 +242,9 @@
     var run = ++RUN;
     getJ('j=hub&' + q + '&to=' + TAB).then(function (r) {
       if (run !== RUN) return;   // あとから別の問い合わせを始めたときは、古い答えは使わない
+      if (r && !r.ok && r.confirm && r.confirm.length) {   // v1.79n：最初の確認（答えるまで中身は出さない。このスマホに残した中身も消す）
+        T = r.t || T; store('gk_d', null); D = null; DET = null; $('v').innerHTML = ''; $('tabs').innerHTML = ''; $('upd').className = ''; askKid(r.confirm); return;
+      }
       if (!r || !r.ok) {
         if (r && r.auth && via === 'h') { H = ''; T = ''; store('gk_h', null); if (TOK) fetchHub('lf=' + encodeURIComponent(TOK), 'lf'); return; }   // 覚えていたしるしが使えない → LINEの確認で開く
         if (r && (r.gone || r.auth)) { store('gk_d', null); store('gk_h', null); H = ''; T = ''; }   // 登録が解除された・しるしが使えない：このスマホに残した中身も消す
@@ -252,6 +259,20 @@
       if (run !== RUN) return;
       if (D) { $('upd').textContent = '通信できませんでした。前回の内容を表示しています。'; } else show('通信できませんでした。電波のよいところで、もう一度開いてください。', false);
     });
+  }
+  /* ---------- 最初の確認（v1.79n）：答えは学内塾のシステムに送る。［ちがう］のあとは何も出さない ---------- */
+  var NG = '';
+  function askKid(L) {
+    if (!L.length) { show('ありがとうございました。読み込んでいます…', true); fetchHub('h=' + encodeURIComponent(T), 'h'); return; }
+    var k = L[0]; box.style.display = 'flex'; box.querySelector('.spin').style.display = 'none';
+    $('msg').innerHTML = NG ? '<div class="kq">本当に「ちがう」でよいですか？</div><div class="ks">このページは見られなくなり、学内塾に連絡が届きます。</div><button class="kn" id="kY">はい、ちがいます</button><button class="kb" id="kN">もどる</button>'
+      : '<div class="ks">はじめに確かめさせてください。</div><div class="kq">' + esc(k) + 'のお子さんで<br>合っていますか？</div><button class="ky" id="kY">合っている</button><button class="kn" id="kN">ちがう</button>';
+    $('kY').onclick = function () { var a = (NG ? 'ng|' : 'ok|') + k; NG = ''; show('送っています…', true);
+      api('confirm', a).then(function (r) {
+        if (r && r.stop) { store('gk_d', null); store('gk_h', null); H = ''; T = ''; show(r.msg || '', false); return; }
+        askKid((r && r.confirm) || []);
+      }).catch(function (e) { show((e && e.message) || 'うまくいきませんでした。', false); }); };
+    $('kN').onclick = function () { NG = NG ? '' : k; askKid(L); };
   }
   TAB = tabOf(); SUB = qp('sub');
   var H = load('gk_h');
