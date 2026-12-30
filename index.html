@@ -471,7 +471,7 @@ function pcDay(id, d){ var k = D && D.pc && D.pc.kids.filter(function(x){ return
   
 function pcPcs(){ var L = []; D.pc.kids.forEach(function(k){ k.days.forEach(function(d){ if (d.cur) L.push({ date: d.date, dw: d.dw, who: k.label, text: d.cur.text }); }); }); D.pcs = L.sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).slice(0, 10); }   // 学内塾のページの「送ってある連絡」も合わせる
   
-function pcNote(){ var f = pcEl(), n = f && f.querySelector('.note'); if (n) n.textContent = $('upd').className ? $('upd').textContent : ''; }
+function pcNote(){ var f = pcEl(), n = f && f.querySelector('.note'); if (n) n.textContent = !$('upd').className ? '' : /更新して/.test($('upd').textContent) ? 'このまま送れます（裏で最新の内容を確かめています）' : $('upd').textContent; }
   
 function pcDraw(){
     
@@ -529,7 +529,7 @@ var kind = a === 'absr' ? '欠席' : a === 'cancely' ? '取り消し' : '帰る�
     
 PC.busy[key] = kind === '取り消し' ? '取り消しています…' : kind + 'を送っています…'; PC.open = ''; PC.msg = ''; pcDraw();   // 送っているあいだも、ほかの日・ほかのお子さんの分は押せる
     
-var who = T, late = new Promise(function(_, ng){ setTimeout(function(){ ng(new TypeError('timeout')); }, 45000); }), end = function(){ delete PC.busy[key]; PQ++; };
+var who = T, t0 = Date.now(), late = new Promise(function(_, ng){ setTimeout(function(){ ng(new TypeError('timeout')); }, 45000); }), end = function(){ delete PC.busy[key]; PQ++; };
     
 Promise.race([getJ('j=act&t=' + encodeURIComponent(T) + '&a=pc&id=' + encodeURIComponent(JSON.stringify([id, d, kind, kind === '帰る時間' ? v : '', kind === '欠席' ? v : '']))), late]).then(function(r){
       
@@ -539,7 +539,7 @@ if (!r || r.err || !r.ok) { pcSay((r && (r.err || r.msg)) || 'うまくいきま
       
 var q = pcDay(id, d); if (q && r.cur) q.cur = r.cur[key] || null;   // いま送った日の分だけ直す（同時に送っている、ほかの日の表示を古い答えで戻さない）
       
-pcPcs(); save(); pcSay(r.msg);
+pcPcs(); save(); pcSay(r.msg); quiet('perf', 'pw=' + Math.round((Date.now() - t0) / 100) / 10 + ',ps=' + Math.round((r.ms || 0) / 100) / 10);   // 送るのにかかった秒数（全体・①の中）
     
 }).catch(function(){
       
@@ -684,6 +684,8 @@ $('kN').onclick = function () { NG = NG ? '' : k; askKid(L); };
 }
   
 TAB = tabOf(); SUB = qp('sub');
+  
+if (!SUB && !/[?&](to|sub|liff\.state)=/.test(location.search)) SUB = 'contact';   // v1.111：メニューの［欠席・帰る時間の連絡］は、何も付けずに開く（付けると、LINE の部品がページをもう一度読みこむ）
   
 var H = load('gk_h');
   
