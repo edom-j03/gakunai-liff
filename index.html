@@ -99,9 +99,29 @@ h2{font-size:17px;color:#2A2160;margin:2px 2px 10px}
   
 .qa b{display:block;color:#2A2160;margin-top:12px}.qa div{line-height:1.7}
   
+/* 欠席・帰る時間の連絡（v1.110：このページで直接出す） */
+  
+#pc{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f4f3f8;display:none}#pc.on{display:block}
+  
+#pc header{padding:12px 14px 10px}#pc h1{font-size:17px;margin:0;color:#2A2160}#pc .lead{font-size:13px;color:#5a5670;margin:4px 14px 0;line-height:1.6}#pc .note{font-size:12px;color:#6b6880;margin-top:4px}#pc .note:empty,#pc .fl:empty{display:none}
+  
+#pc .kids{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}#pc .kids button{font:inherit;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .kids button.on{background:#2A2160;color:#fff;border-color:#2A2160}
+  
+#pc main{padding:8px 10px 40px;max-width:560px;margin:0 auto}#pc .day{background:#fff;border:1.5px solid #e3e1ea;border-radius:12px;margin:8px 0;padding:10px 12px}#pc .day.off{background:#f7f6fa;color:#706c84}#pc .day.has{border-color:#C8467A}
+  
+#pc .dh{display:flex;align-items:center;justify-content:space-between;gap:8px}#pc .dh b{font-size:16px;color:#2A2160}#pc .day.off .dh b{color:#706c84}#pc .cur{font-size:14px;font-weight:800;color:#C8467A}#pc .none{font-size:13px;color:#706c84}
+  
+#pc .snd{font-size:14px;font-weight:800;color:#2A2160;display:flex;align-items:center;gap:8px}#pc .snd i{width:16px;height:16px;border:2.5px solid #d5d3de;border-top-color:#2A2160;border-radius:50%;animation:s .8s linear infinite;flex:none}
+  
+#pc .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}#pc .btns button{flex:1;min-width:120px;font:inherit;font-size:15px;font-weight:800;padding:11px 8px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .btns .ab{border-color:#E2B9B5;color:#B3261E}#pc .btns .cx{flex:0 0 auto;min-width:0;color:#5a5670;font-weight:700}
+  
+#pc .pick{margin-top:8px;border-top:1px dashed #e3e1ea;padding-top:8px}#pc .pick p{margin:0 0 6px;font-size:13px;color:#5a5670}#pc .opt{display:block;width:100%;margin:6px 0;font:inherit;font-size:15px;font-weight:700;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160;text-align:left}#pc select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff}
+  
+#pc .fl{background:#1E8A5A;color:#fff;font-weight:800;padding:10px 12px;border-radius:12px;margin-top:8px;line-height:1.6}#pc .fl.err{background:#B3261E}
+  
 .muted{color:#6b6880;font-size:13.5px}.ok{color:#0d7a50;font-weight:800;text-align:center;margin-top:10px}.flash{background:#2A2160;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 </style>
-<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script defer charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
 <body>
 <div id="bar">
@@ -209,7 +229,7 @@ paint();
   
 function openOut(u) { try { liff.openWindow({ url: u, external: false }); } catch (e) { location.href = u; } }   // ドライブ・Zoom など、学内塾の外のページ
   
-$('back').onclick = function () { if (POS > 0) { var u = STACK[POS].url || ''; POS--; paint(); if (POS === 0 && /[?&]pc=/.test(u) && T) fetchHub('h=' + encodeURIComponent(T), 'h'); } };   // v1.91：［欠席・帰る時間の連絡］から戻ったら、「送ってある連絡」を新しくする
+$('back').onclick = function () { if (POS > 0) { var u = STACK[POS].url || ''; POS--; paint(); if (POS === 0 && /^pc$|[?&]pc=/.test(u) && T) fetchHub('h=' + encodeURIComponent(T), 'h'); } };   // v1.91：［欠席・帰る時間の連絡］から戻ったら、「送ってある連絡」を新しくする
   
 $('fwd').onclick = function () { if (POS < STACK.length - 1) { POS++; paint(); } };
   
@@ -237,7 +257,7 @@ $('hub').addEventListener('click', function (e) {
     
 var a = e.target.closest && e.target.closest('a[href]'); if (!a) return; e.preventDefault();
     
-var u = a.href; if (u.indexOf(GAS_URL) === 0) go(u); else if (/^https:\/\//.test(u)) openOut(u);
+var u = a.href; if (D && D.pc && a.getAttribute('href') === D.contact) pcGo(); else if (u.indexOf(GAS_URL) === 0) go(u); else if (/^https:\/\//.test(u)) openOut(u);
   
 });
   
@@ -423,6 +443,114 @@ save(); draw();
   
 }
   
+/* ---------- 欠席・帰る時間の連絡（v1.110）：中身（D.pc）は学内塾のページといっしょに受け取ってあるので、別のページを読みこまずにすぐ出る。前の版の①のときは D.pc がなく、これまでどおり枠の中で開く ---------- */
+  
+var FRESH = false, PQ = 0, PC = { k: 0, open: '', ask: '', busy: {}, msg: '', bad: false };   // busy：送っている途中の連絡（子ども|日付 → 出す文）。PQ：送った回数（送る前に頼んだ古い答えで、表示を戻さない）
+  
+function pcEl(){ return STACK.filter(function(f){ return f.pc; })[0]; }
+  
+function pcGo(){
+    
+if (STACK[POS].pc) return; if (STACK[POS + 1] && STACK[POS + 1].pc) { POS++; paint(); pcDraw(); return; }
+    
+STACK.slice(POS + 1).forEach(function (f) { f.remove(); }); STACK = STACK.slice(0, POS + 1);
+    
+var f = document.createElement('div'); f.id = 'pc'; f.pc = true; f.url = 'pc'; f.ready = true; $('frames').appendChild(f); STACK.push(f); POS = STACK.length - 1;
+    
+PC.open = ''; PC.msg = ''; paint(); pcDraw(); setTimeout(function(){ quiet('page', 'contact'); }, 2500);
+  
+}
+  
+function pcClose(){ var f = pcEl(); if (!f) return; if (STACK[POS] === f) SUB = 'contact'; STACK.slice(STACK.indexOf(f)).forEach(function(x){ x.remove(); }); STACK = STACK.slice(0, STACK.indexOf(f)); POS = Math.min(POS, STACK.length - 1); PC.busy = {}; paint(); }   // 中身を消すとき（別の人・解除・最初の確認）：画面も消し、もう一度開けるようになったら出す
+  
+function jst(){ var d = new Date(Date.now() + 9 * 3600e3).toISOString(); return { d: d.slice(0, 10), h: Number(d.slice(11, 13)) + Number(d.slice(14, 16)) / 60 }; }
+  
+function pcKid(){ return D.pc.kids[PC.k] || D.pc.kids[0]; }
+  
+function pcDay(id, d){ var k = D && D.pc && D.pc.kids.filter(function(x){ return x.id === id; })[0]; return k && k.days.filter(function(x){ return x.date === d; })[0]; }
+  
+function pcPcs(){ var L = []; D.pc.kids.forEach(function(k){ k.days.forEach(function(d){ if (d.cur) L.push({ date: d.date, dw: d.dw, who: k.label, text: d.cur.text }); }); }); D.pcs = L.sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).slice(0, 10); }   // 学内塾のページの「送ってある連絡」も合わせる
+  
+function pcNote(){ var f = pcEl(), n = f && f.querySelector('.note'); if (n) n.textContent = $('upd').className ? $('upd').textContent : ''; }
+  
+function pcDraw(){
+    
+var f = pcEl(); if (!f || !D || !D.pc) return; var kid = pcKid(), now = jst(), ks = D.pc.kids, top = f.scrollTop, h = '', n = kid ? kid.days.length - 1 : 7;
+    
+h += '<header><h1>欠席・帰る時間の連絡</h1><div class="kids">' + (ks.length > 1 ? ks.map(function(x){ return '<button data-k="' + esc(x.id) + '" class="' + (x === kid ? 'on' : '') + '">' + esc(x.label) + '</button>'; }).join('') : kid ? '<b style="color:#2A2160">' + esc(kid.label) + '</b>' : '') + '</div><div class="note"></div><div class="fl' + (PC.bad ? ' err' : '') + '" role="status" aria-live="polite">' + esc(PC.msg) + '</div></header>' +
+      
+'<p class="lead">今日から' + (n === 7 ? '1週間' : n + '日') + '先まで送れます。今日の分は' + esc(D.pc.close) + '時までです。欠席の理由は、選ばなくても大丈夫です。送ったあとも、取り消し・変更ができます。</p><main>';
+    
+if (!kid) h += '<p class="none">登録されているお子さまがいません。</p>';
+    
+else h += kid.days.filter(function(d){ return FRESH || d.date >= now.d; }).map(function(d){   // 前回の中身のとき：過ぎた日は出さない・締め切りは時計で見る（送ったときに、①でもう一度確かめる）
+      
+if (!d.open) return '<div class="day off"><div class="dh"><b>' + esc(d.dw) + '</b><span class="none">学内塾はお休み</span></div></div>';
+      
+var b = PC.busy[kid.id + '|' + d.date], ok = d.newOk && (FRESH || d.date !== now.d || now.h < D.pc.close), at = function(a, v){ return ' data-a="' + a + '" data-d="' + d.date + '"' + (v === undefined ? '' : ' data-v="' + esc(v) + '"'); };
+      
+var s = '<div class="day' + (d.cur ? ' has' : '') + '"><div class="dh"><b>' + esc(d.dw) + '</b>' + (b ? '<span class="snd"><i></i>' + esc(b) + '</span>' : d.cur ? '<span class="cur">' + esc(d.cur.text) + (d.cur.other ? '<small style="display:block;font-weight:400;color:#5a5670;text-align:right">ほかの保護者の方（別のLINE）から</small>' : '') + '</span>' : '<span class="none">連絡なし</span>') + '</div>';
+      
+if (b) return s + '</div>';
+      
+if (d.cur || ok) s += '<div class="btns"><button class="ab"' + at('abs') + '>欠席</button><button' + at('back') + '>帰る時間</button>' + (d.cur ? '<button class="cx"' + at('cancel') + '>取り消す</button>' : '') + '</div>';
+      
+if (PC.open === 'a:' + d.date) s += '<div class="pick"><p>理由を選んでください（選ばなくても大丈夫です）。</p>' + (D.pc.reasons || []).map(function(r){ return '<button class="opt"' + at('absr', r) + '>' + esc(r) + '</button>'; }).join('') + '<button class="opt"' + at('absr', '') + ' style="color:#5a5670">理由は選ばずに欠席にする</button></div>';
+      
+if (PC.open === 'c:' + d.date) s += '<div class="pick" role="group" aria-label="取り消しの確認"><p>' + esc((d.cur && d.cur.other ? 'ほかの保護者の方（別のLINE）が送った連絡です。\n' : '') + 'この日の連絡（' + (d.cur ? d.cur.text : '') + '）を取り消しますか？' + (ok ? '' : '\n\n今日の分の受付は' + D.pc.close + '時までなので、取り消すと、もう一度送ることはできません。内容を変えるときは［欠席］か［帰る時間］を押してください。')).replace(/\n/g, '<br>') + '</p><button class="opt"' + at('cancely') + '>はい、取り消す</button><button class="opt"' + at('no') + '>やめる（このままにする）</button></div>';
+      
+if (PC.open === 'b:' + d.date) s += '<div class="pick"><p>帰る時間を選んでください。</p>' + d.bus.map(function(x){ return '<button class="opt"' + at('set', x) + '>🚌 ' + esc(x) + '</button>'; }).join('') + '<select' + at('pk') + '><option value="">〇時にお迎え（時刻を選ぶ）</option>' + d.pick.map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + 'にお迎え</option>'; }).join('') + '</select></div>';
+      
+return s + '</div>'; }).join('') || '<p class="none">最新の内容を読み込んでいます…</p>';
+    
+f.innerHTML = h + '</main>'; f.scrollTop = top; pcNote();
+    
+[].forEach.call(f.querySelectorAll('[data-k]'), function(b){ b.onclick = function(){ PC.k = D.pc.kids.map(function(x){ return x.id; }).indexOf(b.dataset.k); PC.open = ''; PC.msg = ''; pcDraw(); }; });
+    
+[].forEach.call(f.querySelectorAll('button[data-a]'), function(b){ b.onclick = function(){ pcAct(b.dataset.a, b.dataset.d, b.dataset.v); }; });
+    
+var pk = f.querySelector('select'); if (pk) pk.onchange = function(){ if (pk.value) pcAct('set', pk.dataset.d, pk.value); };
+  
+}
+  
+function pcSay(m, bad){ PC.msg = m || ''; PC.bad = !!bad; if (POS === 0 && m) { FLASH = m; } draw(); pcDraw(); }
+  
+function pcAct(a, d, v){
+    
+var t = { abs: 'a:', back: 'b:', cancel: 'c:' }[a];
+    
+if (t) { PC.open = PC.open === t + d ? '' : t + d; PC.msg = ''; pcDraw(); return; }
+    
+if (a === 'no') { PC.open = ''; pcDraw(); return; }
+    
+if (!T) { pcSay('いま最新の内容を確かめています。少し待ってから、もう一度押してください。', true); return; }
+    
+var kind = a === 'absr' ? '欠席' : a === 'cancely' ? '取り消し' : '帰る時間', id = pcKid().id, key = id + '|' + d; if (PC.busy[key]) return;
+    
+PC.busy[key] = kind === '取り消し' ? '取り消しています…' : kind + 'を送っています…'; PC.open = ''; PC.msg = ''; pcDraw();   // 送っているあいだも、ほかの日・ほかのお子さんの分は押せる
+    
+var who = T, late = new Promise(function(_, ng){ setTimeout(function(){ ng(new TypeError('timeout')); }, 45000); }), end = function(){ delete PC.busy[key]; PQ++; };
+    
+Promise.race([getJ('j=act&t=' + encodeURIComponent(T) + '&a=pc&id=' + encodeURIComponent(JSON.stringify([id, d, kind, kind === '帰る時間' ? v : '', kind === '欠席' ? v : '']))), late]).then(function(r){
+      
+if (!D || !D.pc || uidOf(T) !== uidOf(who)) return; end();
+      
+if (!r || r.err || !r.ok) { pcSay((r && (r.err || r.msg)) || 'うまくいきませんでした。', true); fetchHub('h=' + encodeURIComponent(T), 'h'); return; }
+      
+var q = pcDay(id, d); if (q && r.cur) q.cur = r.cur[key] || null;   // いま送った日の分だけ直す（同時に送っている、ほかの日の表示を古い答えで戻さない）
+      
+pcPcs(); save(); pcSay(r.msg);
+    
+}).catch(function(){
+      
+if (!D || !D.pc || uidOf(T) !== uidOf(who)) return; end(); pcSay('電波が弱く、届いたかどうか分かりませんでした。電波のよいところで下の内容を確かめて、入っていないときは、もう一度送ってください。', true);
+      
+if (T) setTimeout(function(){ fetchHub('h=' + encodeURIComponent(T), 'h'); }, 1500);
+    
+});
+  
+}
+  
 /* ---------- 開く：前回の中身をすぐ出す → 最新を受け取って入れ替える ---------- */
   
 function qp(k) {   // 開いたときの指定（LINEは ?liff.state=… の中に入れて渡すことがある）
@@ -451,7 +579,7 @@ else if (/^(les|asg|self)$/.test(s)) u = D.print + '&v=' + s;
     
 else if (s === 'rsv') u = D.rsv;
     
-else if (s === 'contact') { if (!D.contact) return; u = D.contact; }   // v1.90：欠席・帰る時間の連絡（前回の中身に、まだないときは最新を待つ）
+else if (s === 'contact') { if (D.pc) { SUB = ''; pcGo(); return; } if (!FRESH || !D.contact) return; u = D.contact; }   // v1.90：欠席・帰る時間の連絡（前回の中身に、まだないときは最新を待つ）
     
 else if (/^n:/.test(s)) { var id = s.slice(2), n = (D.notices || []).filter(function (x) { return x.id === id; })[0], c = (D.cal || []).filter(function (x) { return x.id === id; })[0];
       
@@ -483,7 +611,7 @@ var RUN = 0;
   
 function fetchHub(q, via) {
     
-var run = ++RUN; OV = OV.filter(function(o){ return !o.done; });
+var run = ++RUN, pq = PQ; OV = OV.filter(function(o){ return !o.done; });
     
 getJ('j=hub&' + q + '&to=' + TAB).then(function (r) {
       
@@ -491,7 +619,7 @@ if (run !== RUN) return;   // あとから別の問い合わせを始めたと�
       
 if (r && !r.ok && r.confirm && r.confirm.length) {   // v1.79n：最初の確認（答えるまで中身は出さない。このスマホに残した中身も消す）
         
-T = r.t || T; store('gk_d', null); D = null; DET = null; $('v').innerHTML = ''; $('tabs').innerHTML = ''; $('upd').className = ''; askKid(r.confirm); return;
+T = r.t || T; store('gk_d', null); pcClose(); D = null; DET = null; $('v').innerHTML = ''; $('tabs').innerHTML = ''; $('upd').className = ''; askKid(r.confirm); return;
       
 }
       
@@ -501,15 +629,17 @@ if (r && r.auth && via === 'h') { H = ''; T = ''; store('gk_h', null); if (TOK) 
         
 if (r && (r.gone || r.auth)) { store('gk_d', null); store('gk_h', null); H = ''; T = ''; }   // 登録が解除された・しるしが使えない：このスマホに残した中身も消す
         
-D = null; DET = null; $('v').innerHTML = ''; $('tabs').innerHTML = ''; $('upd').className = ''; show((r && r.msg) || '開けませんでした。', false); return;
+pcClose(); D = null; DET = null; $('v').innerHTML = ''; $('tabs').innerHTML = ''; $('upd').className = ''; show((r && r.msg) || '開けませんでした。', false); return;
       
 }
       
 T = H = r.t; store('gk_h', r.t);
       
-var id = DET && DET.id; D = r.d; OV.forEach(put); if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; if (id) DET = D.notices.filter(function (x) { return x.id === id; })[0] || null;
+var id = DET && DET.id, was = D && D.pc ? JSON.stringify([FRESH, D.pc]) : ''; if (D && D.pc && r.d.pc && (pq !== PQ || Object.keys(PC.busy).length)) { r.d.pc = D.pc; r.d.pcs = D.pcs; }   // 頼んだあとに連絡を送った：届いた中身は送る前のものかもしれないので、連絡の分は今のまま
       
-save(); $('upd').className = ''; draw(); paint(); trySub(); if (SUB && /^n:/.test(SUB)) SUB = '';
+D = r.d; FRESH = true; OV.forEach(put); if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; if (id) DET = D.notices.filter(function (x) { return x.id === id; })[0] || null;
+      
+save(); $('upd').className = ''; draw(); paint(); if (pcEl()) { if (!D.pc) pcClose(); else if (was !== JSON.stringify([FRESH, D.pc])) pcDraw(); pcNote(); } trySub(); if (SUB && /^n:/.test(SUB)) SUB = '';
       
 if (PERF.f == null) { PERF.f = sec();
         
@@ -519,7 +649,7 @@ quiet('perf', (PERF.c != null ? 'c=' + PERF.c + ',' : '') + 'f=' + PERF.f + ',s=
       
 if (run !== RUN) return;
       
-if (D) { $('upd').textContent = '通信できませんでした。前回の内容を表示しています。'; } else show('通信できませんでした。電波のよいところで、もう一度開いてください。', false);
+if (D) { $('upd').textContent = '通信できませんでした。前回の内容を表示しています。'; $('upd').className = 'on'; pcNote(); } else show('通信できませんでした。電波のよいところで、もう一度開いてください。', false);
     
 });
   
@@ -571,6 +701,10 @@ fetchHub('h=' + encodeURIComponent(H), 'h');
   
 paint();
   
+// LINEの部品は、画面を出したあとに読む（v1.110：部品を待つあいだ、前回の中身も出なかった）
+  
+document.addEventListener('DOMContentLoaded', function () {
+  
 if (typeof liff === 'undefined') {   // LINEの部品が読めない（プレビュー・通信の制限など）
     
 if (!H) show('このページは、LINEの公式アカウントのメニューから開いてください。', false);
@@ -587,13 +721,15 @@ var me = ''; try { me = (liff.getDecodedIDToken() || {}).sub || ''; } catch (e) 
     
 if (H && me && me === uidOf(H)) return;   // 覚えていたしるしと同じ人：そのまま
     
-if (H || D) { store('gk_d', null); store('gk_h', null); D = null; DET = null; H = ''; T = ''; $('upd').className = ''; paint(); }   // 別の人だった：前の人の中身は消す
+if (H || D) { store('gk_d', null); store('gk_h', null); pcClose(); D = null; DET = null; H = ''; T = ''; $('upd').className = ''; paint(); }   // 別の人だった：前の人の中身は消す
     
 fetchHub('lf=' + encodeURIComponent(TOK), 'lf');
   
 }).catch(function () {
     
 if (!D) show('開けませんでした。LINEのトーク画面に戻り、メニューのボタンをもう一度押してください。', false);
+  
+});
   
 });
 </script>
