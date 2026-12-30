@@ -161,19 +161,19 @@ var TAB = 'today', D = null, DET = null, FLASH = '', T = '', TOK = '';
   
 var TABS = [['pc','<circle cx="10" cy="7.5" r="3.7"/><path d="M3 20.5c0-4 3-6.6 7-6.6 1.2 0 2.3.2 3.2.7M16 16l5 5M21 16l-5 5"/>','欠席連絡','#DB3A38'],
     
-['today','<circle cx="12" cy="12" r="8.8"/><path d="M12 7v5.3l3.5 2"/>','今日','#2563EB'],
+['today','<text x="12" y="19.2" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="none">日</text>','今日の出席','#2563EB'],
     
-['week','<path d="M4 20.5h16.5"/><path d="M6.5 16.5v-4M12 16.5V5M17.5 16.5v-7.5" stroke-width="3"/>','今週','#F0A30A'],
+['week','<text x="12" y="19.2" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="none">週</text>','今週の出席','#12885A'],
     
-['month','<path d="M12 6.3C9.8 4.7 6.8 4.3 3 4.5v13.700c3.8-.2 6.8.2 9 1.8 2.2-1.6 5.2-2 9-1.8V4.5c-3.8-.2-6.8.2-9 1.8zM12 6.3V20"/>','学習記録','#0E9BB5'],
+['month','<path d="M12 6.3C9.8 4.7 6.8 4.3 3 4.5v13.700c3.8-.2 6.8.2 9 1.8 2.2-1.6 5.2-2 9-1.8V4.5c-3.8-.2-6.8.2-9 1.8zM12 6.3V20"/>','学習記録','#7A4A22'],
     
 ['dist','<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.8 1.5H4.200zM10 21h4"/>','お知らせ','#8B3FD1'],
     
-['cal','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h.1M12 14h.1M16 14h.1M8 17.3h.1M12 17.3h.1"/>','カレンダー','#12885A'],
+['cal','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h.1M12 14h.1M16 14h.1M8 17.3h.1M12 17.3h.1"/>','カレンダー','#F0A30A'],
     
 ['prints','<path d="M6 2.8h8.5l4 4v14.400H6zM14 2.8v4.5h4.5M9 12h6.5M9 16h6.5"/>','教材プリント','#4A4F5C'],
     
-['bill','<path d="M5 2.8h14v18.400l-2.3-1.7-2.3 1.7-2.4-1.7-2.4 1.7-2.3-1.700L5 21.200zM9 6.8l3 4 3-4M12 10.8v5.200M9.3 12h5.400M9.3 14.200h5.4"/>','請求書･明細書','#7A4A22'],
+['bill','<path d="M5 2.8h14v18.400l-2.3-1.7-2.3 1.7-2.4-1.7-2.4 1.7-2.3-1.700L5 21.200zM9 6.8l3 4 3-4M12 10.8v5.200M9.3 12h5.400M9.3 14.200h5.4"/>','請求書･明細書','#0E9BB5'],
     
 ['set','<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>','設定','#80848E']];   // v1.114：並び・色・絵を LINE のメニュー（4列×2段）にそろえる
   
@@ -351,7 +351,7 @@ var v = $('v'), h = FLASH && !(TAB === 'dist' && DET) ? '<div class="flash">' + 
     
 if (TAB === 'today' && D.contact) h += contactBox();   // v1.90：いちばん上に［欠席・帰る時間の連絡］と、送ってある連絡
     
-if (TAB === 'today' || TAB === 'week') h += '<h2>出席状況（' + (TAB === 'today' ? '今日' : '今週') + '）</h2><div class="card pre">' + esc(TAB === 'today' ? D.today : D.week) + '</div>';
+if (TAB === 'today' || TAB === 'week') h += '<h2>' + (TAB === 'today' ? '今日' : '今週') + 'の出席</h2><div class="card pre">' + esc(TAB === 'today' ? D.today : D.week) + '</div>';
     
 else if (TAB === 'month') h += '<h2>学習記録</h2>' + fbtn(D.study + '&v=att', '① 出席状況', '月ごとの利用日数・自習・講習の出席状況', '#1F8A5B') + fbtn(D.study + '&v=kadai', '② 課題状況', '居残り課題・プリントの取り組み状況', '#2D6FD1') +
       
@@ -359,13 +359,13 @@ fbtn(D.study + '&v=mendan', '③ 面談記録', '試験ごとの振り返り面�
     
 else if (TAB === 'prints') h += '<h2>教材プリント</h2>' + fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
     
-else if (TAB === 'bill') h += '<h2>請求書･明細書</h2>' + (D.bill ? fbtn(D.study + '&v=bill', '請求書･明細書を見る', '合言葉（4けた）を入れて開きます', '#7A4A22') : '<div class="card muted">いま、お渡ししている請求書・明細書はありません。<br>お渡しするときは、このLINEでお知らせします。</div>');
+else if (TAB === 'bill') h += '<h2>請求書･明細書</h2>' + (D.bill ? fbtn(D.study + '&v=bill', '請求書･明細書を見る', '合言葉（4けた）を入れて開きます', '#0B7F95') : '<div class="card muted">いま、お渡ししている請求書・明細書はありません。<br>お渡しするときは、このLINEでお知らせします。</div>');
     
 else if (TAB === 'cal') h += '<h2>学内塾カレンダー</h2>' + (D.cal.length ? D.cal.map(function(x){ return x.url ? '<a class="btn b1" href="' + esc(x.url) + '">' + esc(x.title) + 'を開く</a>' : '<div class="card"><b>' + esc(x.title) + '</b><div class="pre">' + esc(x.body) + '</div></div>'; }).join('') : '<p class="muted">カレンダーは、まだ掲載されていません。</p>') +
       
 (D.rsv ? '<a class="btn" style="background:#E0801A;color:#fff;margin-top:16px" href="' + esc(D.rsv) + '">✓ 出席する講習を選ぶ</a>' : '');
     
-else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">講習や自習室に来た日に、学内塾が終わったあと、その日の記録を「1日のまとめ」として1通のLINEでお知らせします。OFFにしても、［出席状況（今日）］で見られます。</div>' +
+else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">講習や自習室に来た日に、学内塾が終わったあと、その日の記録を「1日のまとめ」として1通のLINEでお知らせします。OFFにしても、［今日の出席］で見られます。</div>' +
         
 '<div class="seg"><button data-act="notify" data-v="on" class="' + (D.notify ? 'on' : '') + '">ON</button><button data-act="notify" data-v="off" class="' + (D.notify ? '' : 'on') + '">OFF</button></div></div>' +
         
