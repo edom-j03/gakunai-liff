@@ -51,19 +51,21 @@ body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;backgro
   
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e3e1ea;padding:8px 3px 6px}
   
-.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 4px}.tabs em{font-style:normal}
   
-.tabs.L{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 6px}.tabs.L button{font-size:14px;letter-spacing:0;gap:5px;padding:7px 0 6px}.tabs.L button i{width:58px;height:58px;border-radius:15px;font-size:32px}.tabs.L .nw{font-size:11px;right:6px}
+.tabs.L{gap:4px 6px}.tabs.L button{font-size:13.5px;gap:5px;padding:7px 0 6px}.tabs.L button i{width:56px;height:56px;border-radius:15px}.tabs.L .nw{font-size:11px;right:6px}
   
-.tabs.S button{font-size:10px;gap:3px;padding:5px 0 4px}.tabs.S button i{width:32px;height:32px;border-radius:9px;font-size:18px}.tabs.S .nw{font-size:9px}
+.tabs.S button{font-size:10.5px;flex-direction:row;justify-content:center;gap:4px;padding:4px 0}.tabs.S button i{width:22px;height:22px;border-radius:6px;flex:none}.tabs.S .nw{font-size:9px}
   
-.tabs button{position:relative;font:inherit;font-size:10.5px;white-space:nowrap;letter-spacing:-.08em;font-weight:800;color:#5a5670;background:#fff;border:0;border-radius:12px;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.tabs button{position:relative;font:inherit;font-size:12px;white-space:nowrap;letter-spacing:-.06em;font-weight:800;color:#5a5670;background:#fff;border:0;border-radius:12px;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
   
-.tabs button i{font-style:normal;width:42px;height:42px;border-radius:11px;color:#fff;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:center;opacity:.55}
+.tabs button i{font-style:normal;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;opacity:.72}
   
 .tabs button.on{background:#f1f0f6;color:#2A2160}.tabs button.on i{opacity:1}
   
 .tabs .nw{position:absolute;top:0;right:2px;background:#e62832;color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:1px 5px}
+  
+.tabs.tabs button[data-t=set]{grid-column:1/-1;flex-direction:row;justify-content:center;gap:6px;font-size:12.5px;padding:3px 0}.tabs.tabs button[data-t=set] i{width:20px;height:20px;border-radius:6px}
   
 #upd{display:none;font-size:12px;color:#6b6880;text-align:center;padding:4px 0 0}
   
@@ -157,7 +159,23 @@ var T0 = Date.now(), PERF = { c: null, f: null };
   
 var TAB = 'today', D = null, DET = null, FLASH = '', T = '', TOK = '';
   
-var TABS = [['today','日','今日','#D93A3A'],['week','週','今週','#2F6FD1'],['month','記','学習記録','#1E8A5A'],['cal','カ','カレンダー','#E0801A'],['prints','プ','プリント','#3A8A9A'],['dist','お','お知らせ','#7048C0'],['set','設','設定','#80848E']];
+var TABS = [['pc','<circle cx="10" cy="7.5" r="3.7"/><path d="M3 20.5c0-4 3-6.6 7-6.6 1.2 0 2.3.2 3.2.7M16 16l5 5M21 16l-5 5"/>','欠席連絡','#DB3A38'],
+    
+['today','<circle cx="12" cy="12" r="8.8"/><path d="M12 7v5.3l3.5 2"/>','今日','#2563EB'],
+    
+['week','<path d="M4 20.5h16.5"/><path d="M6.5 16.5v-4M12 16.5V5M17.5 16.5v-7.5" stroke-width="3"/>','今週','#F0A30A'],
+    
+['month','<path d="M12 6.3C9.8 4.7 6.8 4.3 3 4.5v13.700c3.8-.2 6.8.2 9 1.8 2.2-1.6 5.2-2 9-1.8V4.5c-3.8-.2-6.8.2-9 1.8zM12 6.3V20"/>','学習記録','#0E9BB5'],
+    
+['dist','<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.8 1.5H4.200zM10 21h4"/>','お知らせ','#8B3FD1'],
+    
+['cal','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h.1M12 14h.1M16 14h.1M8 17.3h.1M12 17.3h.1"/>','カレンダー','#12885A'],
+    
+['prints','<path d="M6 2.8h8.5l4 4v14.400H6zM14 2.8v4.5h4.5M9 12h6.5M9 16h6.5"/>','教材プリント','#4A4F5C'],
+    
+['bill','<path d="M5 2.8h14v18.400l-2.3-1.7-2.3 1.7-2.4-1.7-2.4 1.7-2.3-1.700L5 21.200zM9 6.8l3 4 3-4M12 10.8v5.200M9.3 12h5.400M9.3 14.200h5.4"/>','請求書･明細書','#7A4A22'],
+    
+['set','<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>','設定','#80848E']];   // v1.114：並び・色・絵を LINE のメニュー（4列×2段）にそろえる
   
 var $ = function (id) { return document.getElementById(id); };
   
@@ -279,9 +297,13 @@ var tb = $('tabs'); tb.className = 'tabs ' + ({'大':'L','小':'S'}[D.tsize] || 
     
 tb.innerHTML = TABS.map(function(x){ var nw = (x[0] === 'dist' && D.newDist) || (x[0] === 'month' && D.newStudy);
       
-return '<button data-t="' + x[0] + '" class="' + (x[0] === TAB ? 'on' : '') + '"><i style="background:' + x[3] + '">' + x[1] + '</i>' + x[2] + (nw ? '<span class="nw">NEW</span>' : '') + '</button>'; }).join('');
+return '<button data-t="' + x[0] + '" class="' + (x[0] === TAB ? 'on' : '') + '"><i style="background:' + x[3] + '"><svg viewBox="0 0 24 24" width="68%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + x[1] + '</svg></i><em>' + x[2] + '</em>' + (nw ? '<span class="nw">NEW</span>' : '') + '</button>'; }).join('');
     
-[].forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.onclick = function(){ TAB = b.dataset.t; DET = null; FLASH = '';
+[].forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.onclick = function(){
+      
+if (b.dataset.t === 'pc') { if (D.pc) pcGo(); else if (D.contact) go(D.contact); else { FLASH = '欠席連絡は、いま受け付けていません。トークでお知らせください。'; draw(); } return; }   // v1.114：LINE のメニューと同じく［欠席連絡］も並べる
+      
+TAB = b.dataset.t; DET = null; FLASH = '';
       
 if (TAB === 'dist' && D.newDist) { D.newDist = false; quiet('seen', 'dist'); }
       
@@ -329,19 +351,21 @@ var v = $('v'), h = FLASH && !(TAB === 'dist' && DET) ? '<div class="flash">' + 
     
 if (TAB === 'today' && D.contact) h += contactBox();   // v1.90：いちばん上に［欠席・帰る時間の連絡］と、送ってある連絡
     
-if (TAB === 'today' || TAB === 'week') h += '<div class="card pre">' + esc(TAB === 'today' ? D.today : D.week) + '</div>';
+if (TAB === 'today' || TAB === 'week') h += '<h2>出席状況（' + (TAB === 'today' ? '今日' : '今週') + '）</h2><div class="card pre">' + esc(TAB === 'today' ? D.today : D.week) + '</div>';
     
 else if (TAB === 'month') h += '<h2>学習記録</h2>' + fbtn(D.study + '&v=att', '① 出席状況', '月ごとの利用日数・自習・講習の出席状況', '#1F8A5B') + fbtn(D.study + '&v=kadai', '② 課題状況', '居残り課題・プリントの取り組み状況', '#2D6FD1') +
       
 fbtn(D.study + '&v=mendan', '③ 面談記録', '試験ごとの振り返り面談の記録', '#C8467A') + (D.kobe ? fbtn(D.study + '&v=kobe', '④ 個別指導', '個別指導の記録（お申し込みの方）', '#6A3FB5') : '');
     
-else if (TAB === 'prints') h += '<h2>プリント</h2>' + fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
+else if (TAB === 'prints') h += '<h2>教材プリント</h2>' + fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
+    
+else if (TAB === 'bill') h += '<h2>請求書･明細書</h2>' + (D.bill ? fbtn(D.study + '&v=bill', '請求書･明細書を見る', '合言葉（4けた）を入れて開きます', '#7A4A22') : '<div class="card muted">いま、お渡ししている請求書・明細書はありません。<br>お渡しするときは、このLINEでお知らせします。</div>');
     
 else if (TAB === 'cal') h += '<h2>学内塾カレンダー</h2>' + (D.cal.length ? D.cal.map(function(x){ return x.url ? '<a class="btn b1" href="' + esc(x.url) + '">' + esc(x.title) + 'を開く</a>' : '<div class="card"><b>' + esc(x.title) + '</b><div class="pre">' + esc(x.body) + '</div></div>'; }).join('') : '<p class="muted">カレンダーは、まだ掲載されていません。</p>') +
       
 (D.rsv ? '<a class="btn" style="background:#E0801A;color:#fff;margin-top:16px" href="' + esc(D.rsv) + '">✓ 出席する講習を選ぶ</a>' : '');
     
-else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">講習や自習室に来た日に、学内塾が終わったあと、その日の記録を「1日のまとめ」として1通のLINEでお知らせします。OFFにしても、［今日の記録］で見られます。</div>' +
+else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">講習や自習室に来た日に、学内塾が終わったあと、その日の記録を「1日のまとめ」として1通のLINEでお知らせします。OFFにしても、［出席状況（今日）］で見られます。</div>' +
         
 '<div class="seg"><button data-act="notify" data-v="on" class="' + (D.notify ? 'on' : '') + '">ON</button><button data-act="notify" data-v="off" class="' + (D.notify ? '' : 'on') + '">OFF</button></div></div>' +
         
@@ -563,7 +587,7 @@ return v || '';
   
 }
   
-function tabOf() { var to = qp('to'); return ['today', 'week', 'month', 'cal', 'prints', 'dist', 'set'].indexOf(to) >= 0 ? to : 'today'; }
+function tabOf() { var to = qp('to'); return ['today', 'week', 'month', 'cal', 'prints', 'dist', 'bill', 'set'].indexOf(to) >= 0 ? to : 'today'; }
   
 // トークのボタン（例：個別指導の記録を見る）から来たとき：ページを開いたあと、そのページをすぐ開く
   
@@ -573,7 +597,9 @@ function trySub() {
     
 if (!SUB || !D) return; var u = '', s = SUB;
     
-if (/^(att|kadai|mendan|kobe)$/.test(s)) u = D.study + '&v=' + s;
+if (s === 'bill' && !D.bill) { if (!FRESH) return; SUB = ''; return; }   // まだない：最新が届くまで待ち、それでもなければ［請求書･明細書］のタブに「ありません」を出す
+    
+if (/^(att|kadai|mendan|kobe|bill)$/.test(s)) u = D.study + '&v=' + s;
     
 else if (/^(les|asg|self)$/.test(s)) u = D.print + '&v=' + s;
     
@@ -684,6 +710,8 @@ $('kN').onclick = function () { NG = NG ? '' : k; askKid(L); };
 }
   
 TAB = tabOf(); SUB = qp('sub');
+  
+if (!SUB && TAB === 'bill') SUB = 'bill';   // v1.114：メニューの［請求書･明細書］は、あれば合言葉のページまでそのまま進む
   
 if (!SUB && !/[?&](to|sub|liff\.state)=/.test(location.search)) SUB = 'contact';   // v1.111：メニューの［欠席・帰る時間の連絡］は、何も付けずに開く（付けると、LINE の部品がページをもう一度読みこむ）
   
