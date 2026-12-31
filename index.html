@@ -19,7 +19,7 @@
   @media(max-width:359px){#bar{gap:4px;padding:0 5px}#bar button{font-size:13px;padding:0 8px}}
   #bar span{font-size:20px;line-height:1;margin-top:-2px}
   #hub,#frames{position:fixed;top:47px;left:0;right:0;bottom:0}
-  #hub{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #hub{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
   #frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#f4f3f8;display:none}
   #frames iframe.on{display:block}
   .box{position:fixed;top:47px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px;line-height:1.8;z-index:20;background:#f4f3f8;color:#2A2160}
@@ -56,11 +56,11 @@
   .cv .pn{background:#fff;border-radius:12px;margin-top:8px;padding:10px 12px;border:1px solid #e3e1ea}.cv .pn b{color:#2A2160}.cv .pn div{margin-top:6px;font-size:15px;line-height:1.6}
   .btn small{display:block;font-size:12.5px;font-weight:700;margin-top:2px}.dl{display:flex;align-items:center;gap:10px;padding:10px 14px}.dl b{flex:1;min-width:0;color:#2A2160}.dl a{flex:none;text-decoration:none;font-size:15px;font-weight:800;color:#fff;background:#2A2160;border-radius:10px;padding:10px 16px}
   .tabs button.on{background:#fff;background:color-mix(in srgb,var(--c) 26%,#fff)}
-  .rec{line-height:1.75;font-size:15.5px}.rr{display:flex}.rr span:first-child{flex:0 0 5.8em;white-space:nowrap}.rr span:last-child{flex:1;min-width:0}.rr .no{color:#6b6880}.rn{font-size:12.5px;color:#6b6880;margin-top:6px}
-  .pre{white-space:pre-wrap;line-height:1.75;font-size:15.5px}
+  .rec{line-height:1.75;font-size:15.5px}.rr{display:flex}.rr span:first-child{flex:0 0 4.9em;white-space:nowrap}.rr span:last-child{flex:1;min-width:0}.rr .no{color:#6b6880}.rn{font-size:12.5px;color:#6b6880;margin-top:6px}
+  .pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:15.5px}
   .fb{display:block;text-decoration:none;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px}.fb b{display:block;font-size:17px}.fb small{font-size:13px;opacity:.92}
   .nt{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-  .nt div{flex:1;min-width:0}.nt small{display:block;color:#6b6880;font-size:13px}.nt b{display:block;color:#2A2160;font-size:15.5px}.nt > span{font-size:22px;color:#9a97ad}
+  .nt div{flex:1;min-width:0;overflow-wrap:anywhere}.nt small{display:block;color:#6b6880;font-size:13px}.nt b{display:block;color:#2A2160;font-size:15.5px}.nt > span{font-size:22px;color:#9a97ad}
   .nt.pin{background:#FFF6D6}.nt.pin small{color:#9a6b00}.nt.imp{background:#FDE8E8;border:2px solid #D93A3A}.nt.imp small{color:#C62828;font-weight:700}.nt.imp b{color:#B71C1C}
   .btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-size:15.5px;font-weight:800;border-radius:12px;padding:12px;margin-top:10px;border:0;cursor:pointer}
   .b1{background:#2A2160;color:#fff}.bg{background:#1F8A5B;color:#fff}.bp{background:#FFF6D6;color:#9a6b00;border:1.5px solid #E8C24A}.bw{background:#fff;color:#6b6880;border:1.5px solid #d5d3de}
@@ -75,7 +75,7 @@
   #pc .kids{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}#pc .kids button{font:inherit;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .kids button.on{background:#2A2160;color:#fff;border-color:#2A2160}
   #pc .day{border-top:1px solid #e9e7f0;padding:8px 0}#pc .day:last-child{padding-bottom:0}#pc .cur{font-weight:800;color:#C8467A}#pc .none{font-size:13px;color:#706c84}
   #pc .snd{font-size:14px;font-weight:800;color:#2A2160;display:flex;align-items:center;gap:8px}#pc .snd i{width:16px;height:16px;border:2.5px solid #d5d3de;border-top-color:#2A2160;border-radius:50%;animation:s .8s linear infinite;flex:none}
-  #pc .btns{display:flex;gap:8px;margin-top:4px}#pc .btns button{flex:1;min-width:0;white-space:nowrap;font:inherit;font-size:15px;font-weight:800;padding:9px 6px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .btns .ab{border-color:#E2B9B5;color:#B3261E}#pc .rr .cur{flex:1;min-width:0}#pc .rr .cx{flex:none;align-self:flex-start;font:inherit;font-size:14px;line-height:1.4;font-weight:700;padding:5px 14px;margin-left:8px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#5a5670}
+  #pc .btns{display:flex;gap:8px;margin-top:4px}#pc .btns button{flex:1;min-width:0;white-space:nowrap;font:inherit;font-size:15px;font-weight:800;padding:9px 6px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .btns .ab{border-color:#E2B9B5;color:#B3261E}#pc .rr .cur{flex:1;min-width:0}#pc .btns .cx{background:#e4e1ee;border-color:#b9b4d0}
   #pc .pick{margin-top:8px;border-top:1px dashed #e3e1ea;padding-top:8px}#pc .pick p{margin:0 0 6px;font-size:13px;color:#5a5670}#pc .opt{display:block;width:100%;margin:6px 0;font:inherit;font-size:15px;font-weight:700;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160;text-align:left}#pc select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff}
   #pc .fl{background:#1E8A5A;color:#fff;font-weight:800;padding:10px 12px;border-radius:12px;margin:8px 6px 2px;line-height:1.6}#pc .fl.err{background:#B3261E}
   .muted{color:#6b6880;font-size:13.5px}.ok{color:#0d7a50;font-weight:800;text-align:center;margin-top:10px}.flash{background:#2A2160;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
@@ -243,7 +243,7 @@
     else if (TAB === 'month') h += '<h2>学習記録</h2>' + fbtn(D.study + '&v=att', '① 出席状況', '月ごとの利用日数・自習・講習の出席状況', '#1F8A5B') + fbtn(D.study + '&v=kadai', '② 課題状況', '居残り課題・プリントの取り組み状況', '#2D6FD1') +
       fbtn(D.study + '&v=mendan', '③ 面談記録', '試験ごとの振り返り面談の記録', '#C8467A') + (D.kobe ? fbtn(D.study + '&v=kobe', '④ 個別指導', '個別指導の記録（お申し込みの方）', '#6A3FB5') : '');
     else if (TAB === 'prints') h += '<h2>教材プリント</h2>' + fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
-    else if (TAB === 'bill') h += '<h2>請求書･明細書</h2>' + (D.bill ? fbtn(D.study + '&v=bill', '請求書･明細書を見る', '合言葉（4けた）を入れて開きます', '#0B7F95') : '<div class="card muted">いま、お渡ししている請求書・明細書はありません。<br>お渡しするときは、このLINEでお知らせします。</div>');
+    else if (TAB === 'bill') h += '<h2>請求書･明細書</h2>' + (D.bill ? fbtn(D.study + '&v=billS', '① 振込請求書', '講習など、お振込でお支払いいただく分です。', '#0B7F95') + fbtn(D.study + '&v=billM', '② 引落明細書', '月謝など、口座から引き落としになる分です。', '#2D6FD1') : '<div class="card muted">いま、お渡ししている請求書・明細書はありません。<br>お渡しするときは、このLINEでお知らせします。</div>');
     else if (TAB === 'cal') h += calTab();
     else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">講習や自習室に来た日に、学内塾が終わったあと、その日の記録を「1日のまとめ」として1通のLINEでお知らせします。OFFにしても、［今日の出席］で見られます。</div>' +
         '<div class="seg"><button data-act="notify" data-v="on" class="' + (D.notify ? 'on' : '') + '">ON</button><button data-act="notify" data-v="off" class="' + (D.notify ? '' : 'on') + '">OFF</button></div></div>' +
@@ -258,9 +258,9 @@
         return '<div class="nt' + (x.important ? ' imp' : x.pin ? ' pin' : '') + (op ? ' op' : '') + '" data-id="' + esc(x.id) + '"><div><small>' + (x.important ? '❗重要　' : '') + (x.pin ? '📌 ' : '') + esc(x.when) + '</small><b>' + esc(x.title) + (x.file ? '　📎' : '') + (x.link ? '　🔗' : '') + '</b></div><span>' + (op ? '⌃' : '›') + '</span></div>' + (op ? detail(x) : ''); }).join('') + (D.moreN > 0 ? '<p class="muted">古いお知らせが、ほかに' + Number(D.moreN) + '件あります。くわしくは学内塾までお問い合わせください。</p>' : '') : '<p class="muted">掲載中のお知らせはありません。</p>');
     v.innerHTML = h; calBind(v);
     [].forEach.call(v.querySelectorAll('.nt'), function(el){ el.onclick = function(){
-      FLASH = ''; if (DET && DET.id === el.dataset.id) { DET = null; draw(); return; }   // もう一度押すと閉じる
-      DET = D.notices.filter(function(x){ return x.id === el.dataset.id; })[0]; draw(); quiet('open', DET.id);
-      var r = document.querySelector('.nt.op'); if (r) { var hub = $('hub'), top = r.getBoundingClientRect().top - hub.getBoundingClientRect().top - $('tabs').parentNode.offsetHeight - 6; hub.scrollTop += top; } }; });
+      var id = el.dataset.id, hub = $('hub'), y0 = el.getBoundingClientRect().top, keep = function(){ [].forEach.call(document.querySelectorAll('.nt'), function(e){ if (e.dataset.id === id) hub.scrollTop += e.getBoundingClientRect().top - y0; }); };   // v1.133：押した件名の位置を動かさない
+      FLASH = ''; if (DET && DET.id === id) { DET = null; draw(); keep(); return; }   // もう一度押すと閉じる
+      DET = D.notices.filter(function(x){ return x.id === id; })[0]; draw(); keep(); quiet('open', DET.id); }; });
     [].forEach.call(v.querySelectorAll('[data-act]'), function(b){ b.onclick = function(){ if (b.dataset.v) setAct(b.dataset.act, b.dataset.v); else act(b.dataset.act); }; });
   }
   function detail(x){
@@ -316,17 +316,18 @@
     var f = pcEl(); if (!f || !D || !D.pc) return; var kid = pcKid(), now = jst(), ks = D.pc.kids, top = f.scrollTop, h = '', n = kid ? kid.days.length - 1 : 7;
     // v1.127：［今日の出席］［今週の出席］と同じ見た目（見出し → 白いカードに、日付と中身を2列）
     h += '<header><div class="tabs" id="tabs2"></div><div class="note"></div><div class="fl' + (PC.bad ? ' err' : '') + '" role="status" aria-live="polite">' + esc(PC.msg) + '</div></header><main><h2>欠席連絡</h2>' +
-      (ks.length > 1 ? '<div class="kids">' + ks.map(function(x){ return '<button data-k="' + esc(x.id) + '" class="' + (x === kid ? 'on' : '') + '">' + esc(x.label) + '</button>'; }).join('') + '</div>' : '') + '<div class="card rec">' + (kid ? '<div>📮 ' + esc(kid.label) + '　' + (kid.days.filter(function(d){ return d.date >= now.d; })[0] || kid.days[0]).dw.replace(/[(].*/, '') + '〜' + kid.days[n].dw.replace(/[(].*/, '') + 'の連絡</div>' : '') +
-      '<div class="rn" style="margin:0 0 4px">今日から' + (n === 7 ? '1週間' : n + '日') + '先まで送れます。今日の分は' + esc(D.pc.close) + '時までです。<br>送ったあとも、変更・取消ができます。</div>';
+      (ks.length > 1 ? '<div class="kids">' + ks.map(function(x){ return '<button data-k="' + esc(x.id) + '" class="' + (x === kid ? 'on' : '') + '">' + esc(x.label) + '</button>'; }).join('') + '</div>' : '') + '<div class="card rec">' + (kid ? '<div>📝 ' + esc(kid.label) + '　' + (kid.days.filter(function(d){ return d.date >= now.d; })[0] || kid.days[0]).dw.replace(/[(].*/, '') + '〜' + kid.days[n].dw.replace(/[(].*/, '') + 'の連絡</div>' : '') +
+      '<div class="rn" style="margin:0 0 4px">今日から' + (n === 7 ? '1週間' : n + '日') + '先まで送れます。今日の分は' + esc(D.pc.close) + '時までです。<br>送ったあとも、修正・取消ができます。</div>';
     if (!kid) h += '<p class="none">登録されているお子さまがいません。</p>';
     else h += kid.days.filter(function(d){ return FRESH || d.date >= now.d; }).map(function(d){   // 前回の中身のとき：過ぎた日は出さない・締め切りは時計で見る（送ったときに、①でもう一度確かめる）
       if (!d.open) return '<div class="day off"><div class="rr"><span>' + esc(d.dw) + '</span><span class="no">閉室日</span></div></div>';
       var b = PC.busy[kid.id + '|' + d.date], ok = d.newOk && (FRESH || d.date !== now.d || now.h < D.pc.close), at = function(a, v){ return ' data-a="' + a + '" data-d="' + d.date + '"' + (v === undefined ? '' : ' data-v="' + esc(v) + '"'); };
-      var s = '<div class="day' + (d.cur ? ' has' : '') + '"><div class="rr"><span>' + esc(d.dw) + '</span>' + (b ? '<span class="snd"><i></i>' + esc(b) + '</span>' : d.cur ? '<span class="cur">' + esc(d.cur.text) + (d.cur.other ? '<small style="display:block;font-weight:400;color:#5a5670">ほかの保護者の方（別のLINE）から</small>' : '') + '</span>' : '<span class="no">連絡なし</span>') + (d.cur && !b ? '<button class="cx"' + at('cancely') + '>取消</button>' : '') + '</div>';   // v1.131：取消は日付の行の右上
+      var s = '<div class="day' + (d.cur ? ' has' : '') + '"><div class="rr"><span>' + esc(d.dw) + '</span>' + (b ? '<span class="snd"><i></i>' + esc(b) + '</span>' : d.cur ? '<span class="cur">' + esc(d.cur.text) + (d.cur.other ? '<small style="display:block;font-weight:400;color:#5a5670">ほかの保護者の方（別のLINE）から</small>' : '') + '</span>' : '<span class="no">連絡なし</span>') + '</div>';
       if (b) return s + '</div>';
-      if (d.cur || ok) s += '<div class="btns"><button class="ab"' + at('abs') + '>欠席</button><button' + at('back') + '>帰宅時間</button></div>' + (d.cur && !ok ? '<div class="rn">今日の受付は' + esc(D.pc.close) + '時までです。取消したあとは、もう一度送れません。</div>' : '');
+      var isA = d.cur && d.cur.kind === '欠席', isB = d.cur && !isA;   // v1.133：送ったあとは、押したボタンが［取消］［修正］に変わる
+      if (d.cur || ok) s += '<div class="btns">' + (isA ? '<button class="cx"' + at('cancely') + '>取消</button>' : '<button class="ab"' + at('abs') + '>欠席</button>') + '<button' + (isB ? ' class="cx"' : '') + at('back') + '>' + (isB ? '修正' : '帰宅時間') + '</button></div>' + (d.cur && !ok ? '<div class="rn">今日の受付は' + esc(D.pc.close) + '時までです。取消したあとは、もう一度送れません。</div>' : '');
       if (PC.open === 'a:' + d.date) s += '<div class="pick"><p>理由を選んでください（選ばなくても大丈夫です）。</p>' + (D.pc.reasons || []).map(function(r){ return '<button class="opt"' + at('absr', r) + '>' + esc(r) + '</button>'; }).join('') + '<button class="opt"' + at('absr', '') + ' style="color:#5a5670">理由は選ばずに欠席にする</button></div>';
-      if (PC.open === 'b:' + d.date) s += '<div class="pick"><p>帰宅時間を選んでください。</p>' + d.bus.map(function(x){ return '<button class="opt"' + at('set', x) + '>🚌 ' + esc(x) + '</button>'; }).join('') + '<select' + at('pk') + '><option value="">〇時にお迎え（時刻を選ぶ）</option>' + d.pick.map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + 'にお迎え</option>'; }).join('') + '</select></div>';
+      if (PC.open === 'b:' + d.date) s += '<div class="pick"><p>帰宅時間を選んでください。</p>' + d.bus.map(function(x){ return '<button class="opt"' + at('set', x) + '>🚌 ' + esc(x) + '</button>'; }).join('') + '<select' + at('pk') + '><option value="">〇時にお迎え（時刻を選ぶ）</option>' + d.pick.map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + 'にお迎え</option>'; }).join('') + '</select>' + (isB ? '<button class="opt"' + at('cancely') + ' style="color:#5a5670">帰宅時間の連絡を取消</button>' : '') + '</div>';
       return s + '</div>'; }).join('') || '<p class="none">最新の内容を読み込んでいます…</p>';
     f.innerHTML = h + '</div></main>'; tabsIn($('tabs2'), 'pc'); f.scrollTop = top; pcNote();
     [].forEach.call(f.querySelectorAll('[data-k]'), function(b){ b.onclick = function(){ PC.k = D.pc.kids.map(function(x){ return x.id; }).indexOf(b.dataset.k); PC.open = ''; PC.msg = ''; pcDraw(); }; });
@@ -363,8 +364,9 @@
   var SUB = '';
   function trySub() {
     if (!SUB || !D) return; var u = '', s = SUB;
-    if (s === 'bill' && !D.bill) { if (!FRESH) return; SUB = ''; return; }   // まだない：最新が届くまで待ち、それでもなければ［請求書･明細書］のタブに「ありません」を出す
-    if (/^(att|kadai|mendan|kobe|bill)$/.test(s)) u = D.study + '&v=' + s;
+    if (s === 'bill') { SUB = ''; return; }   // v1.133：［請求書･明細書］のタブで、振込請求書か引落明細書を選ぶ
+    if (/^bill/.test(s) && !D.bill) { if (!FRESH) return; SUB = ''; return; }   // まだない：最新が届くまで待ち、それでもなければタブに「ありません」を出す
+    if (/^(att|kadai|mendan|kobe|bill[SM])$/.test(s)) u = D.study + '&v=' + s;
     else if (/^(les|asg|self)$/.test(s)) u = D.print + '&v=' + s;
     else if (s === 'rsv') u = D.rsv;
     else if (s === 'contact') { if (D.pc) { SUB = ''; pcGo(); return; } if (!FRESH || !D.contact) return; u = D.contact; }   // v1.90：欠席連絡（前回の中身に、まだないときは最新を待つ）
@@ -420,7 +422,6 @@
     $('kN').onclick = function () { NG = NG ? '' : k; askKid(L); };
   }
   TAB = tabOf(); SUB = qp('sub');
-  if (!SUB && TAB === 'bill') SUB = 'bill';   // v1.114：メニューの［請求書･明細書］は、あれば合言葉のページまでそのまま進む
   if (!SUB && !/[?&](to|sub|liff\.state)=/.test(location.search)) SUB = 'contact';   // v1.111：メニューの［欠席連絡］は、何も付けずに開く（付けると、LINE の部品がページをもう一度読みこむ）
   var H = load('gk_h');
   if (H && !fresh(H)) { store('gk_d', null); store('gk_h', null); H = ''; }   // 期限切れ・昔の形：前回の中身ごと捨てる
