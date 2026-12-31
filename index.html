@@ -15,6 +15,8 @@
   #bar button{font:inherit;font-size:14px;font-weight:800;color:#2A2160;background:#f1f0f6;border:1.5px solid #cfcbe0;border-radius:999px;height:34px;padding:0 12px;display:flex;align-items:center;gap:2px;cursor:pointer}
   #bar button:disabled{color:#c2bfd0;border-color:#e6e4ee;background:#fafafc}
   #bar .x{margin-left:auto;background:#2A2160;border-color:#2A2160;color:#fff}
+  #bar button{white-space:nowrap}#bar #set.on{background:#2A2160;border-color:#2A2160;color:#fff}
+  @media(max-width:359px){#bar{gap:4px;padding:0 5px}#bar button{font-size:13px;padding:0 8px}}
   #bar span{font-size:20px;line-height:1;margin-top:-2px}
   #hub,#frames{position:fixed;top:47px;left:0;right:0;bottom:0}
   #hub{overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -40,6 +42,8 @@
   main{padding:12px 12px 40px}
   .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
   h2{font-size:17px;color:#2A2160;margin:2px 2px 10px}
+  .tabs button.on{background:#2A2160;color:#fff}
+  .rec{line-height:1.75;font-size:15.5px}.rr{display:flex}.rr span:first-child{flex:0 0 5.8em;white-space:nowrap}.rr span:last-child{flex:1;min-width:0}.rr .no{color:#6b6880}.rn{font-size:12.5px;color:#6b6880;margin-top:6px}
   .pre{white-space:pre-wrap;line-height:1.75;font-size:15.5px}
   .fb{display:block;text-decoration:none;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px}.fb b{display:block;font-size:17px}.fb small{font-size:13px;opacity:.92}
   .nt{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05)}
@@ -71,6 +75,7 @@
   <button id="back" disabled><span>‹</span>戻る</button>
   <button id="fwd" disabled>進む<span>›</span></button>
   <button id="close" class="x">✕ トークに戻る</button>
+  <button id="set" disabled>設定</button>
 </div>
 <div id="hub"><header><div class="tabs" id="tabs"></div><div id="upd">最新の内容に更新しています…</div></header><main id="v"></main></div>
 <div id="frames"></div>
@@ -156,25 +161,35 @@
   function save() { if (D) store('gk_d', JSON.stringify({ at: Date.now(), d: D })); }
 
   /* ---------- 学内塾のページを描く ---------- */
-  // v1.120：いま開いている画面のボタンは出さず、残りの7つと［設定］の8つを4列×2段に並べる（［設定］を開いているときは、メニューの8つ）
-  function drawTabs(){ tabsIn($('tabs'), TAB); }
+  // v1.125：［設定］は上の帯（［トークに戻る］の右）へ。ボタンは LINE のメニューと同じ8つを、いつも同じ場所に出し、いま開いている画面は色を変える
+  function drawTabs(){ tabsIn($('tabs'), TAB); $('set').disabled = false; $('set').className = TAB === 'set' ? 'on' : ''; }
+  $('set').onclick = function(){ if (D) openTab('set'); };
+  function openTab(t){
+    TAB = t; DET = null; FLASH = '';
+    if (TAB === 'dist' && D.newDist) { D.newDist = false; quiet('seen', 'dist'); }
+    else if (TAB === 'month' && D.newStudy) { D.newStudy = false; quiet('seen', 'month'); }
+    else quiet('seen', TAB);
+    if (POS > 0) { POS = 0; paint(); }   // ［欠席連絡］や開いたページから、ほかのボタンを押したとき
+    save(); draw(); $('hub').scrollTop = 0;
+  }
   function tabsIn(tb, cur){
     tb.className = 'tabs ' + ({'大':'L','小':'S'}[D.tsize] || '');
-    tb.innerHTML = TABS.filter(function(x){ return x[0] !== cur; }).map(function(x){ var nw = (x[0] === 'dist' && D.newDist) || (x[0] === 'month' && D.newStudy);
-      return '<button data-t="' + x[0] + '"><i style="background:' + x[3] + '"><svg viewBox="0 0 24 24" width="68%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + x[1] + '</svg></i><em>' + x[2] + '</em>' + (nw ? '<span class="nw">NEW</span>' : '') + '</button>'; }).join('');
+    tb.innerHTML = TABS.filter(function(x){ return x[0] !== 'set'; }).map(function(x){ var nw = (x[0] === 'dist' && D.newDist) || (x[0] === 'month' && D.newStudy);
+      return '<button data-t="' + x[0] + '"' + (x[0] === cur ? ' class="on" aria-current="page"' : '') + '><i style="background:' + x[3] + '"><svg viewBox="0 0 24 24" width="68%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + x[1] + '</svg></i><em>' + x[2] + '</em>' + (nw ? '<span class="nw">NEW</span>' : '') + '</button>'; }).join('');
     [].forEach.call(tb.querySelectorAll('button'), function(b){ b.onclick = function(){
-      if (b.dataset.t === 'pc') { if (D.pc) pcGo(); else if (D.contact) go(D.contact); else { FLASH = '欠席連絡は、いま受け付けていません。トークでお知らせください。'; draw(); } return; }   // v1.114：LINE のメニューと同じく［欠席連絡］も並べる
-      TAB = b.dataset.t; DET = null; FLASH = '';
-      if (TAB === 'dist' && D.newDist) { D.newDist = false; quiet('seen', 'dist'); }
-      else if (TAB === 'month' && D.newStudy) { D.newStudy = false; quiet('seen', 'month'); }
-      else quiet('seen', TAB);
-      if (POS > 0) { POS = 0; paint(); }   // ［欠席連絡］の画面から、ほかのボタンを押したとき
-      save(); draw(); $('hub').scrollTop = 0; }; });
+      if (b.dataset.t === 'pc') { if (cur === 'pc') return; if (D.pc) pcGo(); else if (D.contact) go(D.contact); else { FLASH = '欠席連絡は、いま受け付けていません。トークでお知らせください。'; draw(); } return; }   // v1.114：LINE のメニューと同じく［欠席連絡］も並べる
+      openTab(b.dataset.t); }; });
   }
   function contactBox(){
     var L = D.pcs || [];
     return '<a class="btn" style="background:#C8467A;color:#fff;font-size:17px;padding:14px;margin:0 0 10px" href="' + esc(D.contact) + '">📮 欠席・帰る時間の連絡</a>' +
       (L.length ? '<div class="card" style="padding:10px 14px"><b style="color:#2A2160">送ってある連絡</b>' + L.map(function(x){ return '<div style="margin-top:6px">' + esc(x.dw) + '　' + esc(x.who) + '　<b style="color:#C8467A">' + esc(x.text) + '</b></div>'; }).join('') + '</div>' : '');
+  }
+  // v1.125：日付と中身を2つの列に分け、「記録なし」などの始まりを縦にそろえる
+  function recHtml(s){
+    return '<div class="card rec">' + String(s || '').split('\n').map(function(l){
+      var m = /^([0-9]+[/][0-9]+[(].[)])　(.+)$/.exec(l) || /^(【[^】]+】)(.*)$/.exec(l);
+      return m ? '<div class="rr"><span>' + esc(m[1]) + '</span><span' + (/^(記録なし|なし|―)$/.test(m[2]) ? ' class="no"' : '') + '>' + esc(m[2]) + '</span></div>' : /^（.*）$/.test(l) ? '<div class="rn">' + esc(l) + '</div>' : '<div>' + (esc(l) || '&nbsp;') + '</div>'; }).join('') + '</div>';
   }
   function fbtn(href, label, sub, color){ return '<a class="fb" href="' + esc(href) + '" style="background:' + color + '"><b>' + label + '</b><small>' + sub + '</small></a>'; }
   function early(x){ return !!(x.link && (x.link.atMs ? Date.now() < x.link.atMs : x.link.early)); }
@@ -189,7 +204,7 @@
     if (!D) return; drawTabs(); setTimeout(preloadTab, 0);
     var v = $('v'), h = FLASH && !(TAB === 'dist' && DET) ? '<div class="flash">' + esc(FLASH) + '</div>' : '';
     if (TAB === 'today' && D.contact) h += contactBox();   // v1.90：いちばん上に［欠席・帰る時間の連絡］と、送ってある連絡
-    if (TAB === 'today' || TAB === 'week') h += '<h2>' + (TAB === 'today' ? '今日' : '今週') + 'の出席</h2><div class="card pre">' + esc(TAB === 'today' ? D.today : D.week) + '</div>';
+    if (TAB === 'today' || TAB === 'week') h += '<h2>' + (TAB === 'today' ? '今日' : '今週') + 'の出席</h2>' + recHtml(TAB === 'today' ? D.today : D.week);
     else if (TAB === 'month') h += '<h2>学習記録</h2>' + fbtn(D.study + '&v=att', '① 出席状況', '月ごとの利用日数・自習・講習の出席状況', '#1F8A5B') + fbtn(D.study + '&v=kadai', '② 課題状況', '居残り課題・プリントの取り組み状況', '#2D6FD1') +
       fbtn(D.study + '&v=mendan', '③ 面談記録', '試験ごとの振り返り面談の記録', '#C8467A') + (D.kobe ? fbtn(D.study + '&v=kobe', '④ 個別指導', '個別指導の記録（お申し込みの方）', '#6A3FB5') : '');
     else if (TAB === 'prints') h += '<h2>教材プリント</h2>' + fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
