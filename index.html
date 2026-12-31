@@ -8,775 +8,405 @@
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://api.line.me">
 <style>
-  
-*{box-sizing:border-box}
-  
-html,body{margin:0;height:100%;overflow:hidden}
-  
-body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f4f3f8;color:#1d1b29;font-size:15px}
-  
-#bar{position:fixed;top:0;left:0;right:0;height:46px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#fff;border-bottom:1px solid #e3e1ea;z-index:30}
-  
-#bar button{font:inherit;font-size:14px;font-weight:800;color:#2A2160;background:#f1f0f6;border:1.5px solid #cfcbe0;border-radius:999px;height:34px;padding:0 12px;display:flex;align-items:center;gap:2px;cursor:pointer}
-  
-#bar button:disabled{color:#c2bfd0;border-color:#e6e4ee;background:#fafafc}
-  
-#bar .x{margin-left:auto;background:#2A2160;border-color:#2A2160;color:#fff}
-  
-#bar span{font-size:20px;line-height:1;margin-top:-2px}
-  
-#hub,#frames{position:fixed;top:47px;left:0;right:0;bottom:0}
-  
-#hub{overflow-y:auto;-webkit-overflow-scrolling:touch}
-  
-#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#f4f3f8;display:none}
-  
-#frames iframe.on{display:block}
-  
-.box{position:fixed;top:47px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px;line-height:1.8;z-index:20;background:#f4f3f8;color:#2A2160}
-  
-.spin{width:36px;height:36px;margin:0 auto 14px;border:4px solid #d5d3de;border-top-color:#2A2160;border-radius:50%;animation:s .8s linear infinite}
-  
-@keyframes s{to{transform:rotate(360deg)}}
-  
-/* 最初の確認（v1.79n）：「○年○組○番のお子さんで合っていますか？」 */
-  
-#msg{width:100%;max-width:340px}#msg .kq{font-size:19px;font-weight:800;margin:10px 0 4px}#msg .ks{font-size:14px;color:#5a5670}
-  
-#msg button{display:block;width:100%;min-width:260px;margin-top:12px;font:inherit;font-size:17px;font-weight:800;border-radius:12px;padding:13px;border:0;cursor:pointer}
-  
-#msg .ky{background:#2A2160;color:#fff}#msg .kn{background:#fff;color:#B3261E;border:1.5px solid #E2B9B5}#msg .kb{background:#f1f0f6;color:#2A2160}
-  
-/* ここから下は、学内塾のページ（タブ・カード）の見た目 */
-  
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e3e1ea;padding:8px 3px 6px}
-  
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 4px}.tabs em{font-style:normal}
-  
-.tabs.L{gap:4px 6px}.tabs.L button{font-size:13.5px;gap:5px;padding:7px 0 6px}.tabs.L button i{width:56px;height:56px;border-radius:15px}.tabs.L .nw{font-size:11px;right:6px}
-  
-.tabs.S button{font-size:10.5px;flex-direction:row;justify-content:center;gap:4px;padding:4px 0}.tabs.S button i{width:22px;height:22px;border-radius:6px;flex:none}.tabs.S .nw{font-size:9px}
-  
-.tabs button{position:relative;font:inherit;font-size:12px;white-space:nowrap;letter-spacing:-.06em;font-weight:800;color:#5a5670;background:#fff;border:0;border-radius:12px;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
-  
-.tabs button i{font-style:normal;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;opacity:.72}
-  
-.tabs button.on{background:#f1f0f6;color:#2A2160}.tabs button.on i{opacity:1}
-  
-.tabs .nw{position:absolute;top:0;right:2px;background:#e62832;color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:1px 5px}
-  
-.tabs.tabs button[data-t=set]{grid-column:1/-1;flex-direction:row;justify-content:center;gap:6px;font-size:12.5px;padding:3px 0}.tabs.tabs button[data-t=set] i{width:20px;height:20px;border-radius:6px}
-  
-#upd{display:none;font-size:12px;color:#6b6880;text-align:center;padding:4px 0 0}
-  
-#upd.on{display:block}
-  
-main{padding:12px 12px 40px}
-  
-.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-  
-h2{font-size:17px;color:#2A2160;margin:2px 2px 10px}
-  
-.pre{white-space:pre-wrap;line-height:1.75;font-size:15.5px}
-  
-.fb{display:block;text-decoration:none;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px}.fb b{display:block;font-size:17px}.fb small{font-size:13px;opacity:.92}
-  
-.nt{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-  
-.nt div{flex:1;min-width:0}.nt small{display:block;color:#6b6880;font-size:13px}.nt b{display:block;color:#2A2160;font-size:15.5px}.nt > span{font-size:22px;color:#9a97ad}
-  
-.nt.pin{background:#FFF6D6}.nt.pin small{color:#9a6b00}.nt.imp{background:#FDE8E8;border:2px solid #D93A3A}.nt.imp small{color:#C62828;font-weight:700}.nt.imp b{color:#B71C1C}
-  
-.btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-size:15.5px;font-weight:800;border-radius:12px;padding:12px;margin-top:10px;border:0;cursor:pointer}
-  
-.b1{background:#2A2160;color:#fff}.bg{background:#1F8A5B;color:#fff}.bp{background:#FFF6D6;color:#9a6b00;border:1.5px solid #E8C24A}.bw{background:#fff;color:#6b6880;border:1.5px solid #d5d3de}
-  
-.bz{background:#2D8CFF;color:#fff;font-size:17px;padding:15px;border-radius:14px;margin-top:16px}.bz.gray{background:#B9BCC6}.bz small{display:block;font-size:12px;font-weight:400}
-  
-.nt.op{border-radius:12px 12px 0 0;margin-bottom:0;box-shadow:none}.det{border-radius:0 0 12px 12px;margin-bottom:8px;border-top:1px solid #e3e1ea}.det .pre{font-size:15px}
-  
-.back{font:inherit;font-size:14px;font-weight:700;color:#2A2160;background:none;border:0;padding:4px 0 10px;cursor:pointer}
-  
-.seg{display:flex;gap:8px;margin-top:10px}.seg button{flex:1;font:inherit;font-size:16px;font-weight:800;padding:12px 0;border-radius:10px;border:1.5px solid #CFCBE0;background:#F1F0F6;color:#2A2160;cursor:pointer}.seg button.on{background:#2A2160;border-color:#2A2160;color:#fff}
-  
-.qa b{display:block;color:#2A2160;margin-top:12px}.qa div{line-height:1.7}
-  
-/* 欠席・帰る時間の連絡（v1.110：このページで直接出す） */
-  
-#pc{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f4f3f8;display:none}#pc.on{display:block}
-  
-#pc header{padding:12px 14px 10px}#pc h1{font-size:17px;margin:0;color:#2A2160}#pc .lead{font-size:13px;color:#5a5670;margin:4px 14px 0;line-height:1.6}#pc .note{font-size:12px;color:#6b6880;margin-top:4px}#pc .note:empty,#pc .fl:empty{display:none}
-  
-#pc .kids{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}#pc .kids button{font:inherit;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .kids button.on{background:#2A2160;color:#fff;border-color:#2A2160}
-  
-#pc main{padding:8px 10px 40px;max-width:560px;margin:0 auto}#pc .day{background:#fff;border:1.5px solid #e3e1ea;border-radius:12px;margin:8px 0;padding:10px 12px}#pc .day.off{background:#f7f6fa;color:#706c84}#pc .day.has{border-color:#C8467A}
-  
-#pc .dh{display:flex;align-items:center;justify-content:space-between;gap:8px}#pc .dh b{font-size:16px;color:#2A2160}#pc .day.off .dh b{color:#706c84}#pc .cur{font-size:14px;font-weight:800;color:#C8467A}#pc .none{font-size:13px;color:#706c84}
-  
-#pc .snd{font-size:14px;font-weight:800;color:#2A2160;display:flex;align-items:center;gap:8px}#pc .snd i{width:16px;height:16px;border:2.5px solid #d5d3de;border-top-color:#2A2160;border-radius:50%;animation:s .8s linear infinite;flex:none}
-  
-#pc .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}#pc .btns button{flex:1;min-width:120px;font:inherit;font-size:15px;font-weight:800;padding:11px 8px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .btns .ab{border-color:#E2B9B5;color:#B3261E}#pc .btns .cx{flex:0 0 auto;min-width:0;color:#5a5670;font-weight:700}
-  
-#pc .pick{margin-top:8px;border-top:1px dashed #e3e1ea;padding-top:8px}#pc .pick p{margin:0 0 6px;font-size:13px;color:#5a5670}#pc .opt{display:block;width:100%;margin:6px 0;font:inherit;font-size:15px;font-weight:700;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160;text-align:left}#pc select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff}
-  
-#pc .fl{background:#1E8A5A;color:#fff;font-weight:800;padding:10px 12px;border-radius:12px;margin-top:8px;line-height:1.6}#pc .fl.err{background:#B3261E}
-  
-.muted{color:#6b6880;font-size:13.5px}.ok{color:#0d7a50;font-weight:800;text-align:center;margin-top:10px}.flash{background:#2A2160;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f4f3f8;color:#1d1b29;font-size:15px}
+  #bar{position:fixed;top:0;left:0;right:0;height:46px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#fff;border-bottom:1px solid #e3e1ea;z-index:30}
+  #bar button{font:inherit;font-size:14px;font-weight:800;color:#2A2160;background:#f1f0f6;border:1.5px solid #cfcbe0;border-radius:999px;height:34px;padding:0 12px;display:flex;align-items:center;gap:2px;cursor:pointer}
+  #bar button:disabled{color:#c2bfd0;border-color:#e6e4ee;background:#fafafc}
+  #bar .x{margin-left:auto;background:#2A2160;border-color:#2A2160;color:#fff}
+  #bar span{font-size:20px;line-height:1;margin-top:-2px}
+  #hub,#frames{position:fixed;top:47px;left:0;right:0;bottom:0}
+  #hub{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#f4f3f8;display:none}
+  #frames iframe.on{display:block}
+  .box{position:fixed;top:47px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px;line-height:1.8;z-index:20;background:#f4f3f8;color:#2A2160}
+  .spin{width:36px;height:36px;margin:0 auto 14px;border:4px solid #d5d3de;border-top-color:#2A2160;border-radius:50%;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  /* 最初の確認（v1.79n）：「○年○組○番のお子さんで合っていますか？」 */
+  #msg{width:100%;max-width:340px}#msg .kq{font-size:19px;font-weight:800;margin:10px 0 4px}#msg .ks{font-size:14px;color:#5a5670}
+  #msg button{display:block;width:100%;min-width:260px;margin-top:12px;font:inherit;font-size:17px;font-weight:800;border-radius:12px;padding:13px;border:0;cursor:pointer}
+  #msg .ky{background:#2A2160;color:#fff}#msg .kn{background:#fff;color:#B3261E;border:1.5px solid #E2B9B5}#msg .kb{background:#f1f0f6;color:#2A2160}
+  /* ここから下は、学内塾のページ（タブ・カード）の見た目 */
+  header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e3e1ea;padding:8px 3px 6px}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 3px}.tabs em{font-style:normal}
+  .tabs.L button{font-size:min(13.5px,3.4vw);gap:5px;padding:7px 0 6px}.tabs.L button i{width:56px;height:56px;border-radius:15px}.tabs.L .nw{font-size:11px;right:6px}
+  .tabs.S button{font-size:min(10px,2.6vw);letter-spacing:-.1em;flex-direction:row;justify-content:flex-start;gap:2px;padding:6px 0 6px 3px}.tabs.S button i{width:min(20px,4.6vw);height:min(20px,4.6vw);border-radius:5px;flex:none}.tabs.S .nw{font-size:9px}
+  .tabs button{position:relative;font:inherit;font-size:min(12px,3.2vw);white-space:nowrap;letter-spacing:-.06em;font-weight:800;color:#2A2160;background:#f3f2f8;border:0;border-radius:10px;padding:6px 0 5px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+  .tabs button i{font-style:normal;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center}
+  .tabs .nw{position:absolute;top:0;right:2px;background:#e62832;color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:1px 5px}
+  #upd{display:none;font-size:12px;color:#6b6880;text-align:center;padding:4px 0 0}
+  #upd.on{display:block}
+  main{padding:12px 12px 40px}
+  .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  h2{font-size:17px;color:#2A2160;margin:2px 2px 10px}
+  .pre{white-space:pre-wrap;line-height:1.75;font-size:15.5px}
+  .fb{display:block;text-decoration:none;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px}.fb b{display:block;font-size:17px}.fb small{font-size:13px;opacity:.92}
+  .nt{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .nt div{flex:1;min-width:0}.nt small{display:block;color:#6b6880;font-size:13px}.nt b{display:block;color:#2A2160;font-size:15.5px}.nt > span{font-size:22px;color:#9a97ad}
+  .nt.pin{background:#FFF6D6}.nt.pin small{color:#9a6b00}.nt.imp{background:#FDE8E8;border:2px solid #D93A3A}.nt.imp small{color:#C62828;font-weight:700}.nt.imp b{color:#B71C1C}
+  .btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-size:15.5px;font-weight:800;border-radius:12px;padding:12px;margin-top:10px;border:0;cursor:pointer}
+  .b1{background:#2A2160;color:#fff}.bg{background:#1F8A5B;color:#fff}.bp{background:#FFF6D6;color:#9a6b00;border:1.5px solid #E8C24A}.bw{background:#fff;color:#6b6880;border:1.5px solid #d5d3de}
+  .bz{background:#2D8CFF;color:#fff;font-size:17px;padding:15px;border-radius:14px;margin-top:16px}.bz.gray{background:#B9BCC6}.bz small{display:block;font-size:12px;font-weight:400}
+  .nt.op{border-radius:12px 12px 0 0;margin-bottom:0;box-shadow:none}.det{border-radius:0 0 12px 12px;margin-bottom:8px;border-top:1px solid #e3e1ea}.det .pre{font-size:15px}
+  .back{font:inherit;font-size:14px;font-weight:700;color:#2A2160;background:none;border:0;padding:4px 0 10px;cursor:pointer}
+  .seg{display:flex;gap:8px;margin-top:10px}.seg button{flex:1;font:inherit;font-size:16px;font-weight:800;padding:12px 0;border-radius:10px;border:1.5px solid #CFCBE0;background:#F1F0F6;color:#2A2160;cursor:pointer}.seg button.on{background:#2A2160;border-color:#2A2160;color:#fff}
+  .qa b{display:block;color:#2A2160;margin-top:12px}.qa div{line-height:1.7}
+  /* 欠席・帰る時間の連絡（v1.110：このページで直接出す） */
+  #pc{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f4f3f8;display:none}#pc.on{display:block}
+  #pc .tw{background:#fff;padding:8px 3px 0}#pc header{padding:10px 14px 10px}#pc h1{font-size:17px;margin:0;color:#2A2160}#pc .lead{font-size:13px;color:#5a5670;margin:4px 14px 0;line-height:1.6}#pc .note{font-size:12px;color:#6b6880;margin-top:4px}#pc .note:empty,#pc .fl:empty{display:none}
+  #pc .kids{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}#pc .kids button{font:inherit;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .kids button.on{background:#2A2160;color:#fff;border-color:#2A2160}
+  #pc main{padding:8px 10px 40px;max-width:560px;margin:0 auto}#pc .day{background:#fff;border:1.5px solid #e3e1ea;border-radius:12px;margin:8px 0;padding:10px 12px}#pc .day.off{background:#f7f6fa;color:#706c84}#pc .day.has{border-color:#C8467A}
+  #pc .dh{display:flex;align-items:center;justify-content:space-between;gap:8px}#pc .dh b{font-size:16px;color:#2A2160}#pc .day.off .dh b{color:#706c84}#pc .cur{font-size:14px;font-weight:800;color:#C8467A}#pc .none{font-size:13px;color:#706c84}
+  #pc .snd{font-size:14px;font-weight:800;color:#2A2160;display:flex;align-items:center;gap:8px}#pc .snd i{width:16px;height:16px;border:2.5px solid #d5d3de;border-top-color:#2A2160;border-radius:50%;animation:s .8s linear infinite;flex:none}
+  #pc .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}#pc .btns button{flex:1;min-width:120px;font:inherit;font-size:15px;font-weight:800;padding:11px 8px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .btns .ab{border-color:#E2B9B5;color:#B3261E}#pc .btns .cx{flex:0 0 auto;min-width:0;color:#5a5670;font-weight:700}
+  #pc .pick{margin-top:8px;border-top:1px dashed #e3e1ea;padding-top:8px}#pc .pick p{margin:0 0 6px;font-size:13px;color:#5a5670}#pc .opt{display:block;width:100%;margin:6px 0;font:inherit;font-size:15px;font-weight:700;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160;text-align:left}#pc select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff}
+  #pc .fl{background:#1E8A5A;color:#fff;font-weight:800;padding:10px 12px;border-radius:12px;margin-top:8px;line-height:1.6}#pc .fl.err{background:#B3261E}
+  .muted{color:#6b6880;font-size:13.5px}.ok{color:#0d7a50;font-weight:800;text-align:center;margin-top:10px}.flash{background:#2A2160;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 </style>
 <script defer charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
 <body>
 <div id="bar">
-  
-<button id="back" disabled><span>‹</span>戻る</button>
-  
-<button id="fwd" disabled>進む<span>›</span></button>
-  
-<button id="close" class="x">✕ トークに戻る</button>
+  <button id="back" disabled><span>‹</span>戻る</button>
+  <button id="fwd" disabled>進む<span>›</span></button>
+  <button id="close" class="x">✕ トークに戻る</button>
 </div>
 <div id="hub"><header><div class="tabs" id="tabs"></div><div id="upd">最新の内容に更新しています…</div></header><main id="v"></main></div>
 <div id="frames"></div>
 <div class="box" id="load"><div class="spin"></div><div id="msg">読み込んでいます…</div></div>
 <script>
-  
-// ===== ここだけ書きかえる =====
-  
-var LIFF_ID = '2012964576-OLGnkxTD';   // 例：2001234567-AbCdEfGh
-  
-var GAS_URL = 'https://script.google.com/macros/s/AKfycbz_5BdqBF6pjEK0n4P50Wf56LByQ41imsIADYxbu9UIsuL4l0xi2elOENhi9-xECkkJ/exec';
-  
-// =============================
-  
-// 学内塾の中継ページ（EdOM）：画面はここで描き、中身（記録・お知らせ）は学内塾のシステムから受け取ります。
-  
-// 速く開くために、この家庭の前回の中身をこのスマホに残しておき、まずそれを出して、すぐ最新に入れ替えます（名前は入っていません）。
-  
-// ほかのサイトの枠の中に入れられたときは動かさない（だまして押させる手口を防ぐ）。LINEの中では、いつも枠なしで開く
-  
-if (window.top !== window.self) { document.body.innerHTML = ''; throw new Error('framed'); }
-  
-var T0 = Date.now(), PERF = { c: null, f: null };
-  
-var TAB = 'today', D = null, DET = null, FLASH = '', T = '', TOK = '';
-  
-var TABS = [['pc','<circle cx="10" cy="7.5" r="3.7"/><path d="M3 20.5c0-4 3-6.6 7-6.6 1.2 0 2.3.2 3.2.7M16 16l5 5M21 16l-5 5"/>','欠席連絡','#DB3A38'],
-    
-['today','<text x="12" y="19.2" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="none">日</text>','今日の出席','#2563EB'],
-    
-['week','<text x="12" y="19.2" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="none">週</text>','今週の出席','#12885A'],
-    
-['month','<path d="M12 6.3C9.8 4.7 6.8 4.3 3 4.5v13.700c3.8-.2 6.8.2 9 1.8 2.2-1.6 5.2-2 9-1.8V4.5c-3.8-.2-6.8.2-9 1.8zM12 6.3V20"/>','学習記録','#7A4A22'],
-    
-['dist','<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.8 1.5H4.200zM10 21h4"/>','お知らせ','#8B3FD1'],
-    
-['cal','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h.1M12 14h.1M16 14h.1M8 17.3h.1M12 17.3h.1"/>','カレンダー','#F0A30A'],
-    
-['prints','<path d="M6 2.8h8.5l4 4v14.400H6zM14 2.8v4.5h4.5M9 12h6.5M9 16h6.5"/>','教材プリント','#4A4F5C'],
-    
-['bill','<path d="M5 2.8h14v18.400l-2.3-1.7-2.3 1.7-2.4-1.7-2.4 1.7-2.3-1.700L5 21.200zM9 6.8l3 4 3-4M12 10.8v5.200M9.3 12h5.400M9.3 14.200h5.4"/>','請求書･明細書','#0E9BB5'],
-    
-['set','<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>','設定','#80848E']];   // v1.114：並び・色・絵を LINE のメニュー（4列×2段）にそろえる
-  
-var $ = function (id) { return document.getElementById(id); };
-  
-function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  
-function sec(){ return Math.round((window.performance && performance.now ? performance.now() : Date.now() - T0) / 100) / 10; }   // ページを開き始めてからの秒数
-  
-function store(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
-  
-function load(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-  
-/* ---------- 画面の行き来（いちばん下が学内塾のページ、その上に開いたページを重ねる） ---------- */
-  
-var STACK = ['hub'], POS = 0, KEEP = 8, box = $('load');
-  
-function show(t, spin) { box.style.display = 'flex'; box.querySelector('.spin').style.display = spin ? 'block' : 'none'; $('msg').textContent = t; }
-  
-function paint() {
-    
-$('hub').style.display = POS === 0 ? 'block' : 'none'; $('frames').style.display = POS === 0 ? 'none' : 'block';
-    
-STACK.forEach(function (f, i) { if (i) f.className = i === POS ? 'on' : ''; });
-    
-$('back').disabled = POS <= 0; $('fwd').disabled = POS >= STACK.length - 1;
-    
-var cur = STACK[POS]; if (POS === 0 ? D : cur.ready) box.style.display = 'none'; else if (POS) show('読み込んでいます…', true);
-  
-}
-  
-// 先読み：タブを開いたら、そこから開きそうなページを裏で読み込んでおく（押したときにすぐ出る）
-  
-//   学習記録 → ①出席状況／プリント → ①〜③／カレンダー → カレンダーのファイル・出席する講習を選ぶ／お知らせ → 開いたお知らせのファイル
-  
-var PRE = {};
-  
-function preload(url, onShow) {
-    
-if (!url || PRE[url] || STACK.some(function (f) { return f.url === url; })) return;
-    
-var f = document.createElement('iframe'); f.src = url + '&pre=1'; f.url = url; f.onShow = onShow; f.ready = false; f.setAttribute('allow', 'clipboard-write; fullscreen');
-    
-f.onload = function () { f.ready = true; paint(); };
-    
-$('frames').appendChild(f); PRE[url] = f;
-  
-}
-  
-function go(url) {
-    
-if (STACK[POS + 1] && STACK[POS + 1].url === url) { POS++; paint(); return; }   // さっき開いたページ：そのまま進む
-    
-STACK.slice(POS + 1).forEach(function (f) { f.remove(); }); STACK = STACK.slice(0, POS + 1);   // 戻ったあとに別のページへ行くと、「進む」先は消える
-    
-var f = PRE[url];
-    
-if (f) { delete PRE[url]; if (f.onShow) f.onShow(); else { var m = /[?&]v=(\w+)/.exec(url); if (m) quiet('page', m[1]); } }   // 先読みしておいたページ：見せたことを記録
-    
-else { f = document.createElement('iframe'); f.src = url; f.url = url; f.ready = false; f.setAttribute('allow', 'clipboard-write; fullscreen');
-      
-f.onload = function () { f.ready = true; paint(); }; }
-    
-if (!f.parentNode) $('frames').appendChild(f); STACK.push(f); POS = STACK.length - 1;
-    
-while (STACK.length > KEEP) { STACK.splice(1, 1)[0].remove(); POS--; }
-    
-paint();
-  
-}
-  
-function openOut(u) { try { liff.openWindow({ url: u, external: false }); } catch (e) { location.href = u; } }   // ドライブ・Zoom など、学内塾の外のページ
-  
-$('back').onclick = function () { if (POS > 0) { var u = STACK[POS].url || ''; POS--; paint(); if (POS === 0 && /^pc$|[?&]pc=/.test(u) && T) fetchHub('h=' + encodeURIComponent(T), 'h'); } };   // v1.91：［欠席・帰る時間の連絡］から戻ったら、「送ってある連絡」を新しくする
-  
-$('fwd').onclick = function () { if (POS < STACK.length - 1) { POS++; paint(); } };
-  
-$('close').onclick = function () { try { if (window.liff && liff.isInClient()) { liff.closeWindow(); return; } } catch (e) {} show('LINEのトーク画面に戻ってください。', false); };
-  
-// 開いたページ（ファイルの画面など）から届く合図
-  
-window.addEventListener('message', function (e) {
-    
-if (!/\.googleusercontent\.com$/.test(e.origin) || !e.data || !e.data.gk) return;
-    
-if (e.data.gk === 'hello') { try { e.source.postMessage({ gk: 'shell' }, e.origin); } catch (er) {} return; }
-    
-var u = String(e.data.url || '');
-    
-if (e.data.gk === 'go' && u.indexOf(GAS_URL) === 0) go(u);
-    
-else if (e.data.gk === 'open' && /^https:\/\//.test(u)) openOut(u);
-  
-});
-  
-// 学内塾のページの中のリンク：学内塾のページは枠の中で、外のページはLINEの中の別画面で開く
-  
-$('hub').addEventListener('click', function (e) {
-    
-var a = e.target.closest && e.target.closest('a[href]'); if (!a) return; e.preventDefault();
-    
-var u = a.href; if (D && D.pc && a.getAttribute('href') === D.contact) pcGo(); else if (u.indexOf(GAS_URL) === 0) go(u); else if (/^https:\/\//.test(u)) openOut(u);
-  
-});
-  
-/* ---------- 学内塾のシステムとのやりとり ---------- */
-  
-function getJ(q) { return fetch(GAS_URL + '?' + q, { cache: 'no-store' }).then(function (r) { return r.json(); }); }
-  
-function api(a, id) { return getJ('j=act&t=' + encodeURIComponent(T) + '&a=' + encodeURIComponent(a) + '&id=' + encodeURIComponent(id || '')).then(function (r) { if (r && r.err) throw new Error(r.err); return r; }); }
-  
-function quiet(a, id) { if (T) api(a, id).catch(function () {}); }
-  
-function save() { if (D) store('gk_d', JSON.stringify({ at: Date.now(), d: D })); }
-  
-/* ---------- 学内塾のページを描く ---------- */
-  
-function drawTabs(){
-    
-var tb = $('tabs'); tb.className = 'tabs ' + ({'大':'L','小':'S'}[D.tsize] || '');
-    
-tb.innerHTML = TABS.map(function(x){ var nw = (x[0] === 'dist' && D.newDist) || (x[0] === 'month' && D.newStudy);
-      
-return '<button data-t="' + x[0] + '" class="' + (x[0] === TAB ? 'on' : '') + '"><i style="background:' + x[3] + '"><svg viewBox="0 0 24 24" width="68%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + x[1] + '</svg></i><em>' + x[2] + '</em>' + (nw ? '<span class="nw">NEW</span>' : '') + '</button>'; }).join('');
-    
-[].forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.onclick = function(){
-      
-if (b.dataset.t === 'pc') { if (D.pc) pcGo(); else if (D.contact) go(D.contact); else { FLASH = '欠席連絡は、いま受け付けていません。トークでお知らせください。'; draw(); } return; }   // v1.114：LINE のメニューと同じく［欠席連絡］も並べる
-      
-TAB = b.dataset.t; DET = null; FLASH = '';
-      
-if (TAB === 'dist' && D.newDist) { D.newDist = false; quiet('seen', 'dist'); }
-      
-else if (TAB === 'month' && D.newStudy) { D.newStudy = false; quiet('seen', 'month'); }
-      
-else quiet('seen', TAB);
-      
-save(); draw(); $('hub').scrollTop = 0; }; });
-  
-}
-  
-function contactBox(){
-    
-var L = D.pcs || [];
-    
-return '<a class="btn" style="background:#C8467A;color:#fff;font-size:17px;padding:14px;margin:0 0 10px" href="' + esc(D.contact) + '">📮 欠席・帰る時間の連絡</a>' +
-      
-(L.length ? '<div class="card" style="padding:10px 14px"><b style="color:#2A2160">送ってある連絡</b>' + L.map(function(x){ return '<div style="margin-top:6px">' + esc(x.dw) + '　' + esc(x.who) + '　<b style="color:#C8467A">' + esc(x.text) + '</b></div>'; }).join('') + '</div>' : '');
-  
-}
-  
-function fbtn(href, label, sub, color){ return '<a class="fb" href="' + esc(href) + '" style="background:' + color + '"><b>' + label + '</b><small>' + sub + '</small></a>'; }
-  
-function early(x){ return !!(x.link && (x.link.atMs ? Date.now() < x.link.atMs : x.link.early)); }
-  
-function preloadTab(){
-    
-if (!D) return;
-    
-if (TAB === 'month' && D.study) preload(D.study + '&v=att');
-    
-else if (TAB === 'prints' && D.print) ['les', 'asg', 'self'].forEach(function (v) { preload(D.print + '&v=' + v); });
-    
-else if (TAB === 'cal') { (D.cal || []).forEach(function (x) { if (x.url && x.id) preload(x.url, function () { quiet('file', x.id); }); }); if (D.rsv) preload(D.rsv); }
-    
-else if (TAB === 'dist' && DET && DET.file) { var id = DET.id; preload(DET.file.url, function () { quiet('file', id); }); }
-  
-}
-  
-function draw(){
-    
-if (!D) return; drawTabs(); setTimeout(preloadTab, 0);
-    
-var v = $('v'), h = FLASH && !(TAB === 'dist' && DET) ? '<div class="flash">' + esc(FLASH) + '</div>' : '';
-    
-if (TAB === 'today' && D.contact) h += contactBox();   // v1.90：いちばん上に［欠席・帰る時間の連絡］と、送ってある連絡
-    
-if (TAB === 'today' || TAB === 'week') h += '<h2>' + (TAB === 'today' ? '今日' : '今週') + 'の出席</h2><div class="card pre">' + esc(TAB === 'today' ? D.today : D.week) + '</div>';
-    
-else if (TAB === 'month') h += '<h2>学習記録</h2>' + fbtn(D.study + '&v=att', '① 出席状況', '月ごとの利用日数・自習・講習の出席状況', '#1F8A5B') + fbtn(D.study + '&v=kadai', '② 課題状況', '居残り課題・プリントの取り組み状況', '#2D6FD1') +
-      
-fbtn(D.study + '&v=mendan', '③ 面談記録', '試験ごとの振り返り面談の記録', '#C8467A') + (D.kobe ? fbtn(D.study + '&v=kobe', '④ 個別指導', '個別指導の記録（お申し込みの方）', '#6A3FB5') : '');
-    
-else if (TAB === 'prints') h += '<h2>教材プリント</h2>' + fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
-    
-else if (TAB === 'bill') h += '<h2>請求書･明細書</h2>' + (D.bill ? fbtn(D.study + '&v=bill', '請求書･明細書を見る', '合言葉（4けた）を入れて開きます', '#0B7F95') : '<div class="card muted">いま、お渡ししている請求書・明細書はありません。<br>お渡しするときは、このLINEでお知らせします。</div>');
-    
-else if (TAB === 'cal') h += '<h2>学内塾カレンダー</h2>' + (D.cal.length ? D.cal.map(function(x){ return x.url ? '<a class="btn b1" href="' + esc(x.url) + '">' + esc(x.title) + 'を開く</a>' : '<div class="card"><b>' + esc(x.title) + '</b><div class="pre">' + esc(x.body) + '</div></div>'; }).join('') : '<p class="muted">カレンダーは、まだ掲載されていません。</p>') +
-      
-(D.rsv ? '<a class="btn" style="background:#E0801A;color:#fff;margin-top:16px" href="' + esc(D.rsv) + '">✓ 出席する講習を選ぶ</a>' : '');
-    
-else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">講習や自習室に来た日に、学内塾が終わったあと、その日の記録を「1日のまとめ」として1通のLINEでお知らせします。OFFにしても、［今日の出席］で見られます。</div>' +
-        
-'<div class="seg"><button data-act="notify" data-v="on" class="' + (D.notify ? 'on' : '') + '">ON</button><button data-act="notify" data-v="off" class="' + (D.notify ? '' : 'on') + '">OFF</button></div></div>' +
-        
-'<div class="card"><b style="color:#2A2160;font-size:16px">🔠 このページの上のボタン</b><div class="muted" style="margin-top:4px">このページのいちばん上に並ぶボタンの大きさです。「大」は2段に並びます。</div><div class="seg">' +
-          
-['大','中','小'].map(function(k){ return '<button data-act="tsize" data-v="' + k + '" class="' + (k === D.tsize ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' +
-        
-(D.sizes && D.sizes.length > 1 ? '<div class="card"><b style="color:#2A2160;font-size:16px">📐 トーク画面のメニューのサイズ</b><div class="muted" style="margin-top:4px">画面下のメニューの大きさです。小さくすると、トークが広く見えます。</div><div class="seg">' +
-          
-D.sizes.map(function(k){ return '<button data-act="size" data-v="' + k + '" class="' + (k === D.size ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' : '') +
-        
-'<div class="card qa"><b style="font-size:16px;margin-top:0">❓ 使い方・よくある質問</b>' + (D.faq || []).map(function(x){ return '<b>Q. ' + esc(x[0]) + '</b><div>' + esc(x[1]) + '</div>'; }).join('') +
-        
-(D.guide ? '<a class="btn b1" href="' + esc(D.guide) + '">📄 使い方の案内を開く</a>' : '') + '</div>';
-    
-else if (TAB === 'dist') h += '<h2>お知らせ</h2>' + (D.notices.length ? '<p class="muted" style="margin:-4px 2px 10px">件名を押すと、くわしい内容が見られます。</p>' + D.notices.map(function(x){
-        
-var op = DET && DET.id === x.id;   // 押したお知らせは、その下にくわしい内容を開く（もう一度押すと閉じる）
-        
-return '<div class="nt' + (x.important ? ' imp' : x.pin ? ' pin' : '') + (op ? ' op' : '') + '" data-id="' + esc(x.id) + '"><div><small>' + (x.important ? '❗重要　' : '') + (x.pin ? '📌 ' : '') + esc(x.when) + '</small><b>' + esc(x.title) + (x.file ? '　📎' : '') + (x.link ? '　🔗' : '') + '</b></div><span>' + (op ? '⌃' : '›') + '</span></div>' + (op ? detail(x) : ''); }).join('') + (D.moreN > 0 ? '<p class="muted">古いお知らせが、ほかに' + Number(D.moreN) + '件あります。くわしくは学内塾までお問い合わせください。</p>' : '') : '<p class="muted">掲載中のお知らせはありません。</p>');
-    
-v.innerHTML = h;
-    
-[].forEach.call(v.querySelectorAll('.nt'), function(el){ el.onclick = function(){
-      
-FLASH = ''; if (DET && DET.id === el.dataset.id) { DET = null; draw(); return; }   // もう一度押すと閉じる
-      
-DET = D.notices.filter(function(x){ return x.id === el.dataset.id; })[0]; draw(); quiet('open', DET.id);
-      
-var r = document.querySelector('.nt.op'); if (r) { var hub = $('hub'), top = r.getBoundingClientRect().top - hub.getBoundingClientRect().top - $('tabs').parentNode.offsetHeight - 6; hub.scrollTop += top; } }; });
-    
-[].forEach.call(v.querySelectorAll('[data-act]'), function(b){ b.onclick = function(){ if (b.dataset.v) setAct(b.dataset.act, b.dataset.v); else act(b.dataset.act); }; });
-  
-}
-  
-function detail(x){
-    
-var h = '<div class="card det">' + (FLASH ? '<div class="flash">' + esc(FLASH) + '</div>' : '') + (x.to ? '<div class="muted">' + esc(x.to) + 'まで掲載</div>' : '') +
-      
-(x.body ? '<div class="pre">' + esc(x.body) + '</div>' : '<p class="muted">（本文はありません）</p>') +
-      
-(x.file ? '<a class="btn b1" href="' + esc(x.file.url) + '">' + esc(x.file.label) + '</a>' : '') +
-      
-(x.ack ? (x.acked ? '<div class="ok">✓ 確認済みです</div>' : '<button class="btn bg" data-act="ack">✓ 確認しました</button>') : '') +
-      
-(x.staffPin ? '<div class="muted" style="text-align:center;margin-top:10px;color:#9a6b00">📌 学内塾がピン留めしています</div>' : '<button class="btn ' + (x.mine ? 'bw' : 'bp') + '" data-act="' + (x.mine ? 'unpin' : 'pin') + '">' + (x.mine ? 'ピンを外す' : '📌 ピン留めする') + '</button>') +
-      
-(x.link ? (early(x) ? '<button class="btn bz gray" data-act="link">' + esc(x.link.label) + '<small>' + esc(x.link.at) + 'から押せます</small></button>' : '<a class="btn bz" href="' + esc(x.link.url) + '">' + esc(x.link.label) + '</a>') : '');
-    
-return h + '</div>';
-  
-}
-  
-// v1.102：最新を受け取っている途中に押した分（OV）。あとから届いた「押す前の中身」で、表示が元に戻らないように、届いた中身にもう一度あてる
-  
-var OV = [];
-  
-function put(o){
-    
-if (!D) return; if (o.a === 'notify' || o.a === 'tsize' || o.a === 'size') { D[o.a] = o.v; return; }
-    
-(D.notices || []).forEach(function(x){ if (x.id !== o.id) return; if (o.a === 'ack') x.acked = true; else { x.mine = o.a === 'pin'; x.pin = x.mine || x.staffPin; } });
-    
-if (o.a !== 'ack') D.notices.sort(function(p, q){ return (q.important ? 2 : 0) + (q.pin ? 1 : 0) - (p.important ? 2 : 0) - (p.pin ? 1 : 0); });
-  
-}
-  
-function setAct(a, val){
-    
-var o = { a: a, v: a === 'notify' ? val === 'on' : val }, old = D[a];
-    
-var back = function(m){ OV = OV.filter(function(y){ return y !== o; }); if (D && !OV.some(function(y){ return y.a === a; })) D[a] = old; FLASH = m; save(); draw(); };   // 変えられなかったら、元の表示に戻す
-    
-OV.push(o); put(o); FLASH = '変更しています…'; save(); draw();
-    
-api(a, val).then(function(r){ if (r && r.msg && !r.ok) return back(r.msg); o.done = true; FLASH = (r && r.msg) || ''; draw(); }).catch(function(e){ back((e && e.message) || 'うまくいきませんでした。'); });
-  
-}
-  
-function act(a){
-    
-var x = DET; if (a === 'back' || !x) { DET = null; FLASH = ''; draw(); return; }
-    
-if (a === 'link') { if (!early(x)) { draw(); return; } FLASH = '⏰ ' + x.link.at + 'から参加できます（定刻の5分前から）。時間になったら、もう一度押してください。'; draw(); return; }
-    
-var did = function(){ var o = { a: a, id: x.id, done: true }; OV.push(o); put(o); };
-    
-api(a, x.id).then(function(r){
-      
-if (r && r.msg) FLASH = r.msg;
-      
-else if (a === 'ack') { did(); FLASH = '「' + x.title + '」を確認しました。ありがとうございます。'; }
-      
-else if (a === 'pin' || a === 'unpin') { did(); FLASH = a === 'pin' ? '📌 ピン留めしました。お知らせの一覧のいちばん上に出ます。' : 'ピン留めを外しました。'; }
-      
-save(); draw();
-    
-}).catch(function(e){ FLASH = (e && e.message) || 'うまくいきませんでした。'; draw(); });
-  
-}
-  
-/* ---------- 欠席・帰る時間の連絡（v1.110）：中身（D.pc）は学内塾のページといっしょに受け取ってあるので、別のページを読みこまずにすぐ出る。前の版の①のときは D.pc がなく、これまでどおり枠の中で開く ---------- */
-  
-var FRESH = false, PQ = 0, PC = { k: 0, open: '', ask: '', busy: {}, msg: '', bad: false };   // busy：送っている途中の連絡（子ども|日付 → 出す文）。PQ：送った回数（送る前に頼んだ古い答えで、表示を戻さない）
-  
-function pcEl(){ return STACK.filter(function(f){ return f.pc; })[0]; }
-  
-function pcGo(){
-    
-if (STACK[POS].pc) return; if (STACK[POS + 1] && STACK[POS + 1].pc) { POS++; paint(); pcDraw(); return; }
-    
-STACK.slice(POS + 1).forEach(function (f) { f.remove(); }); STACK = STACK.slice(0, POS + 1);
-    
-var f = document.createElement('div'); f.id = 'pc'; f.pc = true; f.url = 'pc'; f.ready = true; $('frames').appendChild(f); STACK.push(f); POS = STACK.length - 1;
-    
-PC.open = ''; PC.msg = ''; paint(); pcDraw(); setTimeout(function(){ quiet('page', 'contact'); }, 2500);
-  
-}
-  
-function pcClose(){ var f = pcEl(); if (!f) return; if (STACK[POS] === f) SUB = 'contact'; STACK.slice(STACK.indexOf(f)).forEach(function(x){ x.remove(); }); STACK = STACK.slice(0, STACK.indexOf(f)); POS = Math.min(POS, STACK.length - 1); PC.busy = {}; paint(); }   // 中身を消すとき（別の人・解除・最初の確認）：画面も消し、もう一度開けるようになったら出す
-  
-function jst(){ var d = new Date(Date.now() + 9 * 3600e3).toISOString(); return { d: d.slice(0, 10), h: Number(d.slice(11, 13)) + Number(d.slice(14, 16)) / 60 }; }
-  
-function pcKid(){ return D.pc.kids[PC.k] || D.pc.kids[0]; }
-  
-function pcDay(id, d){ var k = D && D.pc && D.pc.kids.filter(function(x){ return x.id === id; })[0]; return k && k.days.filter(function(x){ return x.date === d; })[0]; }
-  
-function pcPcs(){ var L = []; D.pc.kids.forEach(function(k){ k.days.forEach(function(d){ if (d.cur) L.push({ date: d.date, dw: d.dw, who: k.label, text: d.cur.text }); }); }); D.pcs = L.sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).slice(0, 10); }   // 学内塾のページの「送ってある連絡」も合わせる
-  
-function pcNote(){ var f = pcEl(), n = f && f.querySelector('.note'); if (n) n.textContent = !$('upd').className ? '' : /更新して/.test($('upd').textContent) ? 'このまま送れます（裏で最新の内容を確かめています）' : $('upd').textContent; }
-  
-function pcDraw(){
-    
-var f = pcEl(); if (!f || !D || !D.pc) return; var kid = pcKid(), now = jst(), ks = D.pc.kids, top = f.scrollTop, h = '', n = kid ? kid.days.length - 1 : 7;
-    
-h += '<header><h1>欠席・帰る時間の連絡</h1><div class="kids">' + (ks.length > 1 ? ks.map(function(x){ return '<button data-k="' + esc(x.id) + '" class="' + (x === kid ? 'on' : '') + '">' + esc(x.label) + '</button>'; }).join('') : kid ? '<b style="color:#2A2160">' + esc(kid.label) + '</b>' : '') + '</div><div class="note"></div><div class="fl' + (PC.bad ? ' err' : '') + '" role="status" aria-live="polite">' + esc(PC.msg) + '</div></header>' +
-      
-'<p class="lead">今日から' + (n === 7 ? '1週間' : n + '日') + '先まで送れます。今日の分は' + esc(D.pc.close) + '時までです。欠席の理由は、選ばなくても大丈夫です。送ったあとも、取り消し・変更ができます。</p><main>';
-    
-if (!kid) h += '<p class="none">登録されているお子さまがいません。</p>';
-    
-else h += kid.days.filter(function(d){ return FRESH || d.date >= now.d; }).map(function(d){   // 前回の中身のとき：過ぎた日は出さない・締め切りは時計で見る（送ったときに、①でもう一度確かめる）
-      
-if (!d.open) return '<div class="day off"><div class="dh"><b>' + esc(d.dw) + '</b><span class="none">学内塾はお休み</span></div></div>';
-      
-var b = PC.busy[kid.id + '|' + d.date], ok = d.newOk && (FRESH || d.date !== now.d || now.h < D.pc.close), at = function(a, v){ return ' data-a="' + a + '" data-d="' + d.date + '"' + (v === undefined ? '' : ' data-v="' + esc(v) + '"'); };
-      
-var s = '<div class="day' + (d.cur ? ' has' : '') + '"><div class="dh"><b>' + esc(d.dw) + '</b>' + (b ? '<span class="snd"><i></i>' + esc(b) + '</span>' : d.cur ? '<span class="cur">' + esc(d.cur.text) + (d.cur.other ? '<small style="display:block;font-weight:400;color:#5a5670;text-align:right">ほかの保護者の方（別のLINE）から</small>' : '') + '</span>' : '<span class="none">連絡なし</span>') + '</div>';
-      
-if (b) return s + '</div>';
-      
-if (d.cur || ok) s += '<div class="btns"><button class="ab"' + at('abs') + '>欠席</button><button' + at('back') + '>帰る時間</button>' + (d.cur ? '<button class="cx"' + at('cancel') + '>取り消す</button>' : '') + '</div>';
-      
-if (PC.open === 'a:' + d.date) s += '<div class="pick"><p>理由を選んでください（選ばなくても大丈夫です）。</p>' + (D.pc.reasons || []).map(function(r){ return '<button class="opt"' + at('absr', r) + '>' + esc(r) + '</button>'; }).join('') + '<button class="opt"' + at('absr', '') + ' style="color:#5a5670">理由は選ばずに欠席にする</button></div>';
-      
-if (PC.open === 'c:' + d.date) s += '<div class="pick" role="group" aria-label="取り消しの確認"><p>' + esc((d.cur && d.cur.other ? 'ほかの保護者の方（別のLINE）が送った連絡です。\n' : '') + 'この日の連絡（' + (d.cur ? d.cur.text : '') + '）を取り消しますか？' + (ok ? '' : '\n\n今日の分の受付は' + D.pc.close + '時までなので、取り消すと、もう一度送ることはできません。内容を変えるときは［欠席］か［帰る時間］を押してください。')).replace(/\n/g, '<br>') + '</p><button class="opt"' + at('cancely') + '>はい、取り消す</button><button class="opt"' + at('no') + '>やめる（このままにする）</button></div>';
-      
-if (PC.open === 'b:' + d.date) s += '<div class="pick"><p>帰る時間を選んでください。</p>' + d.bus.map(function(x){ return '<button class="opt"' + at('set', x) + '>🚌 ' + esc(x) + '</button>'; }).join('') + '<select' + at('pk') + '><option value="">〇時にお迎え（時刻を選ぶ）</option>' + d.pick.map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + 'にお迎え</option>'; }).join('') + '</select></div>';
-      
-return s + '</div>'; }).join('') || '<p class="none">最新の内容を読み込んでいます…</p>';
-    
-f.innerHTML = h + '</main>'; f.scrollTop = top; pcNote();
-    
-[].forEach.call(f.querySelectorAll('[data-k]'), function(b){ b.onclick = function(){ PC.k = D.pc.kids.map(function(x){ return x.id; }).indexOf(b.dataset.k); PC.open = ''; PC.msg = ''; pcDraw(); }; });
-    
-[].forEach.call(f.querySelectorAll('button[data-a]'), function(b){ b.onclick = function(){ pcAct(b.dataset.a, b.dataset.d, b.dataset.v); }; });
-    
-var pk = f.querySelector('select'); if (pk) pk.onchange = function(){ if (pk.value) pcAct('set', pk.dataset.d, pk.value); };
-  
-}
-  
-function pcSay(m, bad){ PC.msg = m || ''; PC.bad = !!bad; if (POS === 0 && m) { FLASH = m; } draw(); pcDraw(); }
-  
-function pcAct(a, d, v){
-    
-var t = { abs: 'a:', back: 'b:', cancel: 'c:' }[a];
-    
-if (t) { PC.open = PC.open === t + d ? '' : t + d; PC.msg = ''; pcDraw(); return; }
-    
-if (a === 'no') { PC.open = ''; pcDraw(); return; }
-    
-if (!T) { pcSay('いま最新の内容を確かめています。少し待ってから、もう一度押してください。', true); return; }
-    
-var kind = a === 'absr' ? '欠席' : a === 'cancely' ? '取り消し' : '帰る時間', id = pcKid().id, key = id + '|' + d; if (PC.busy[key]) return;
-    
-PC.busy[key] = kind === '取り消し' ? '取り消しています…' : kind + 'を送っています…'; PC.open = ''; PC.msg = ''; pcDraw();   // 送っているあいだも、ほかの日・ほかのお子さんの分は押せる
-    
-var who = T, t0 = Date.now(), late = new Promise(function(_, ng){ setTimeout(function(){ ng(new TypeError('timeout')); }, 45000); }), end = function(){ delete PC.busy[key]; PQ++; };
-    
-Promise.race([getJ('j=act&t=' + encodeURIComponent(T) + '&a=pc&id=' + encodeURIComponent(JSON.stringify([id, d, kind, kind === '帰る時間' ? v : '', kind === '欠席' ? v : '']))), late]).then(function(r){
-      
-if (!D || !D.pc || uidOf(T) !== uidOf(who)) return; end();
-      
-if (!r || r.err || !r.ok) { pcSay((r && (r.err || r.msg)) || 'うまくいきませんでした。', true); fetchHub('h=' + encodeURIComponent(T), 'h'); return; }
-      
-var q = pcDay(id, d); if (q && r.cur) q.cur = r.cur[key] || null;   // いま送った日の分だけ直す（同時に送っている、ほかの日の表示を古い答えで戻さない）
-      
-pcPcs(); save(); pcSay(r.msg); quiet('perf', 'pw=' + Math.round((Date.now() - t0) / 100) / 10 + ',ps=' + Math.round((r.ms || 0) / 100) / 10);   // 送るのにかかった秒数（全体・①の中）
-    
-}).catch(function(){
-      
-if (!D || !D.pc || uidOf(T) !== uidOf(who)) return; end(); pcSay('電波が弱く、届いたかどうか分かりませんでした。電波のよいところで下の内容を確かめて、入っていないときは、もう一度送ってください。', true);
-      
-if (T) setTimeout(function(){ fetchHub('h=' + encodeURIComponent(T), 'h'); }, 1500);
-    
-});
-  
-}
-  
-/* ---------- 開く：前回の中身をすぐ出す → 最新を受け取って入れ替える ---------- */
-  
-function qp(k) {   // 開いたときの指定（LINEは ?liff.state=… の中に入れて渡すことがある）
-    
-var p = new URLSearchParams(location.search), v = p.get(k);
-    
-if (!v && p.get('liff.state')) { try { v = new URLSearchParams(decodeURIComponent(p.get('liff.state')).replace(/^[^?]*\?/, '')).get(k); } catch (e) {} }
-    
-return v || '';
-  
-}
-  
-function tabOf() { var to = qp('to'); return ['today', 'week', 'month', 'cal', 'prints', 'dist', 'bill', 'set'].indexOf(to) >= 0 ? to : 'today'; }
-  
-// トークのボタン（例：個別指導の記録を見る）から来たとき：ページを開いたあと、そのページをすぐ開く
-  
-var SUB = '';
-  
-function trySub() {
-    
-if (!SUB || !D) return; var u = '', s = SUB;
-    
-if (s === 'bill' && !D.bill) { if (!FRESH) return; SUB = ''; return; }   // まだない：最新が届くまで待ち、それでもなければ［請求書･明細書］のタブに「ありません」を出す
-    
-if (/^(att|kadai|mendan|kobe|bill)$/.test(s)) u = D.study + '&v=' + s;
-    
-else if (/^(les|asg|self)$/.test(s)) u = D.print + '&v=' + s;
-    
-else if (s === 'rsv') u = D.rsv;
-    
-else if (s === 'contact') { if (D.pc) { SUB = ''; pcGo(); return; } if (!FRESH || !D.contact) return; u = D.contact; }   // v1.90：欠席・帰る時間の連絡（前回の中身に、まだないときは最新を待つ）
-    
-else if (/^n:/.test(s)) { var id = s.slice(2), n = (D.notices || []).filter(function (x) { return x.id === id; })[0], c = (D.cal || []).filter(function (x) { return x.id === id; })[0];
-      
-if (n) { DET = n; draw(); u = n.file ? n.file.url : ''; } else if (c) u = c.url; else return; }   // 見つからないときは最新が届くのを待つ
-    
-SUB = ''; if (u) go(u);
-  
-}
-  
-function uidOf(h) { try { var b = h.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'); return atob(b + '==='.slice((b.length + 3) % 4)).split('\t')[1] || ''; } catch (e) { return ''; } }
-  
-// 覚えているしるしが、まだ使えそうか（v1.67：しるしは30日の期限つき）。昔の形・期限切れのものは使わず、LINEの確認で開き直す（前回の中身のリンクも古いので出さない）
-  
-function fresh(h) {
-    
-try { var b = h.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), f = atob(b + '==='.slice((b.length + 3) % 4)).split('\t');
-      
-if (f.length < 4 || !/^\d{8}$/.test(f[2])) return false;
-      
-var d = new Date(Date.now() + 9 * 3600e3);   // 日本の日付
-      
-return Number(f[2]) >= d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
-    
-} catch (e) { return false; }
-  
-}
-  
-var RUN = 0;
-  
-function fetchHub(q, via) {
-    
-var run = ++RUN, pq = PQ; OV = OV.filter(function(o){ return !o.done; });
-    
-getJ('j=hub&' + q + '&to=' + TAB).then(function (r) {
-      
-if (run !== RUN) return;   // あとから別の問い合わせを始めたときは、古い答えは使わない
-      
-if (r && !r.ok && r.confirm && r.confirm.length) {   // v1.79n：最初の確認（答えるまで中身は出さない。このスマホに残した中身も消す）
-        
-T = r.t || T; store('gk_d', null); pcClose(); D = null; DET = null; $('v').innerHTML = ''; $('tabs').innerHTML = ''; $('upd').className = ''; askKid(r.confirm); return;
-      
-}
-      
-if (!r || !r.ok) {
-        
-if (r && r.auth && via === 'h') { H = ''; T = ''; store('gk_h', null); if (TOK) fetchHub('lf=' + encodeURIComponent(TOK), 'lf'); return; }   // 覚えていたしるしが使えない → LINEの確認で開く
-        
-if (r && (r.gone || r.auth)) { store('gk_d', null); store('gk_h', null); H = ''; T = ''; }   // 登録が解除された・しるしが使えない：このスマホに残した中身も消す
-        
-pcClose(); D = null; DET = null; $('v').innerHTML = ''; $('tabs').innerHTML = ''; $('upd').className = ''; show((r && r.msg) || '開けませんでした。', false); return;
-      
-}
-      
-T = H = r.t; store('gk_h', r.t);
-      
-var id = DET && DET.id, was = D && D.pc ? JSON.stringify([FRESH, D.pc]) : ''; if (D && D.pc && r.d.pc && (pq !== PQ || Object.keys(PC.busy).length)) { r.d.pc = D.pc; r.d.pcs = D.pcs; }   // 頼んだあとに連絡を送った：届いた中身は送る前のものかもしれないので、連絡の分は今のまま
-      
-D = r.d; FRESH = true; OV.forEach(put); if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; if (id) DET = D.notices.filter(function (x) { return x.id === id; })[0] || null;
-      
-save(); $('upd').className = ''; draw(); paint(); if (pcEl()) { if (!D.pc) pcClose(); else if (was !== JSON.stringify([FRESH, D.pc])) pcDraw(); pcNote(); } trySub(); if (SUB && /^n:/.test(SUB)) SUB = '';
-      
-if (PERF.f == null) { PERF.f = sec();
-        
-quiet('perf', (PERF.c != null ? 'c=' + PERF.c + ',' : '') + 'f=' + PERF.f + ',s=' + Math.round((r.ms || 0) / 100) / 10 + ',v=' + via + ',t=' + TAB); }
-    
-}).catch(function () {
-      
-if (run !== RUN) return;
-      
-if (D) { $('upd').textContent = '通信できませんでした。前回の内容を表示しています。'; $('upd').className = 'on'; pcNote(); } else show('通信できませんでした。電波のよいところで、もう一度開いてください。', false);
-    
-});
-  
-}
-  
-/* ---------- 最初の確認（v1.79n）：答えは学内塾のシステムに送る。［ちがう］のあとは何も出さない ---------- */
-  
-var NG = '';
-  
-function askKid(L) {
-    
-if (!L.length) { show('ありがとうございました。読み込んでいます…', true); fetchHub('h=' + encodeURIComponent(T), 'h'); return; }
-    
-var k = L[0]; box.style.display = 'flex'; box.querySelector('.spin').style.display = 'none';
-    
-$('msg').innerHTML = NG ? '<div class="kq">本当に「ちがう」でよいですか？</div><div class="ks">このページは見られなくなり、学内塾に連絡が届きます。</div><button class="kn" id="kY">はい、ちがいます</button><button class="kb" id="kN">もどる</button>'
-      
-: '<div class="ks">はじめに確かめさせてください。</div><div class="kq">' + esc(k) + 'のお子さんで<br>合っていますか？</div><button class="ky" id="kY">合っている</button><button class="kn" id="kN">ちがう</button>';
-    
-$('kY').onclick = function () { var a = (NG ? 'ng|' : 'ok|') + k; NG = ''; show('送っています…', true);
-      
-api('confirm', a).then(function (r) {
-        
-if (r && r.stop) { store('gk_d', null); store('gk_h', null); H = ''; T = ''; show(r.msg || '', false); return; }
-        
-askKid((r && r.confirm) || []);
-      
-}).catch(function (e) { show((e && e.message) || 'うまくいきませんでした。', false); }); };
-    
-$('kN').onclick = function () { NG = NG ? '' : k; askKid(L); };
-  
-}
-  
-TAB = tabOf(); SUB = qp('sub');
-  
-if (!SUB && TAB === 'bill') SUB = 'bill';   // v1.114：メニューの［請求書･明細書］は、あれば合言葉のページまでそのまま進む
-  
-if (!SUB && !/[?&](to|sub|liff\.state)=/.test(location.search)) SUB = 'contact';   // v1.111：メニューの［欠席・帰る時間の連絡］は、何も付けずに開く（付けると、LINE の部品がページをもう一度読みこむ）
-  
-var H = load('gk_h');
-  
-if (H && !fresh(H)) { store('gk_d', null); store('gk_h', null); H = ''; }   // 期限切れ・昔の形：前回の中身ごと捨てる
-  
-if (H && uidOf(H)) {   // 2回目から：前回の中身をすぐ出して、同時に最新を取りに行く（LINEの確認は待たない）
-    
-T = H;
-    
-try { var c = JSON.parse(load('gk_d') || 'null'); if (c && c.d) { D = c.d; if (/[?&]c=/.test(D.contact || '')) D.contact = '';   /* v1.108：前の版の連絡のリンクは開けない。最新が届くまで待つ */ if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; $('upd').className = 'on'; draw(); PERF.c = sec(); trySub(); } } catch (e) {}
-    
-fetchHub('h=' + encodeURIComponent(H), 'h');
-  
-} else H = '';
-  
-paint();
-  
-// LINEの部品は、画面を出したあとに読む（v1.110：部品を待つあいだ、前回の中身も出なかった）
-  
-document.addEventListener('DOMContentLoaded', function () {
-  
-if (typeof liff === 'undefined') {   // LINEの部品が読めない（プレビュー・通信の制限など）
-    
-if (!H) show('このページは、LINEの公式アカウントのメニューから開いてください。', false);
-  
-} else liff.init({ liffId: LIFF_ID }).then(function () {
-    
-if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
-    
-TOK = liff.getIDToken() || '';
-    
-if (!TOK) { if (!D) show('開けませんでした（LIFFの設定で「openid」を有効にしてください）。', false); return; }
-    
-var me = ''; try { me = (liff.getDecodedIDToken() || {}).sub || ''; } catch (e) {}
-    
-if (H && me && me === uidOf(H)) return;   // 覚えていたしるしと同じ人：そのまま
-    
-if (H || D) { store('gk_d', null); store('gk_h', null); pcClose(); D = null; DET = null; H = ''; T = ''; $('upd').className = ''; paint(); }   // 別の人だった：前の人の中身は消す
-    
-fetchHub('lf=' + encodeURIComponent(TOK), 'lf');
-  
-}).catch(function () {
-    
-if (!D) show('開けませんでした。LINEのトーク画面に戻り、メニューのボタンをもう一度押してください。', false);
-  
-});
-  
-});
+  // ===== ここだけ書きかえる =====
+  var LIFF_ID = '2012964576-OLGnkxTD';   // 例：2001234567-AbCdEfGh
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbz_5BdqBF6pjEK0n4P50Wf56LByQ41imsIADYxbu9UIsuL4l0xi2elOENhi9-xECkkJ/exec';
+  // =============================
+  // 学内塾の中継ページ（EdOM）：画面はここで描き、中身（記録・お知らせ）は学内塾のシステムから受け取ります。
+  // 速く開くために、この家庭の前回の中身をこのスマホに残しておき、まずそれを出して、すぐ最新に入れ替えます（名前は入っていません）。
+
+  // ほかのサイトの枠の中に入れられたときは動かさない（だまして押させる手口を防ぐ）。LINEの中では、いつも枠なしで開く
+  if (window.top !== window.self) { document.body.innerHTML = ''; throw new Error('framed'); }
+  var T0 = Date.now(), PERF = { c: null, f: null };
+  var TAB = 'today', D = null, DET = null, FLASH = '', T = '', TOK = '';
+  var TABS = [['pc','<circle cx="10" cy="7.5" r="3.7"/><path d="M3 20.5c0-4 3-6.6 7-6.6 1.2 0 2.3.2 3.2.7M16 16l5 5M21 16l-5 5"/>','欠席連絡','#DB3A38'],
+    ['today','<text x="12" y="19.2" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="none">日</text>','今日の出席','#2563EB'],
+    ['week','<text x="12" y="19.2" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="none">週</text>','今週の出席','#12885A'],
+    ['month','<path d="M12 6.3C9.8 4.7 6.8 4.3 3 4.5v13.700c3.8-.2 6.8.2 9 1.8 2.2-1.6 5.2-2 9-1.8V4.5c-3.8-.2-6.8.2-9 1.8zM12 6.3V20"/>','学習記録','#7A4A22'],
+    ['dist','<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.8 1.5H4.200zM10 21h4"/>','お知らせ','#8B3FD1'],
+    ['cal','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h.1M12 14h.1M16 14h.1M8 17.3h.1M12 17.3h.1"/>','カレンダー','#F0A30A'],
+    ['prints','<path d="M6 2.8h8.5l4 4v14.400H6zM14 2.8v4.5h4.5M9 12h6.5M9 16h6.5"/>','教材プリント','#4A4F5C'],
+    ['bill','<path d="M5 2.8h14v18.400l-2.3-1.7-2.3 1.7-2.4-1.7-2.4 1.7-2.3-1.700L5 21.200zM9 6.8l3 4 3-4M12 10.8v5.200M9.3 12h5.400M9.3 14.200h5.4"/>','請求書･明細書','#0E9BB5'],
+    ['set','<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>','設定','#80848E']];   // v1.114：並び・色・絵を LINE のメニュー（4列×2段）にそろえる
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function sec(){ return Math.round((window.performance && performance.now ? performance.now() : Date.now() - T0) / 100) / 10; }   // ページを開き始めてからの秒数
+  function store(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+  /* ---------- 画面の行き来（いちばん下が学内塾のページ、その上に開いたページを重ねる） ---------- */
+  var STACK = ['hub'], POS = 0, KEEP = 8, box = $('load');
+  function show(t, spin) { box.style.display = 'flex'; box.querySelector('.spin').style.display = spin ? 'block' : 'none'; $('msg').textContent = t; }
+  function paint() {
+    $('hub').style.display = POS === 0 ? 'block' : 'none'; $('frames').style.display = POS === 0 ? 'none' : 'block';
+    STACK.forEach(function (f, i) { if (i) f.className = i === POS ? 'on' : ''; });
+    $('back').disabled = POS <= 0; $('fwd').disabled = POS >= STACK.length - 1;
+    var cur = STACK[POS]; if (POS === 0 ? D : cur.ready) box.style.display = 'none'; else if (POS) show('読み込んでいます…', true);
+  }
+  // 先読み：タブを開いたら、そこから開きそうなページを裏で読み込んでおく（押したときにすぐ出る）
+  //   学習記録 → ①出席状況／プリント → ①〜③／カレンダー → カレンダーのファイル・出席する講習を選ぶ／お知らせ → 開いたお知らせのファイル
+  var PRE = {};
+  function preload(url, onShow) {
+    if (!url || PRE[url] || STACK.some(function (f) { return f.url === url; })) return;
+    var f = document.createElement('iframe'); f.src = url + '&pre=1'; f.url = url; f.onShow = onShow; f.ready = false; f.setAttribute('allow', 'clipboard-write; fullscreen');
+    f.onload = function () { f.ready = true; paint(); };
+    $('frames').appendChild(f); PRE[url] = f;
+  }
+  function go(url) {
+    if (STACK[POS + 1] && STACK[POS + 1].url === url) { POS++; paint(); return; }   // さっき開いたページ：そのまま進む
+    STACK.slice(POS + 1).forEach(function (f) { f.remove(); }); STACK = STACK.slice(0, POS + 1);   // 戻ったあとに別のページへ行くと、「進む」先は消える
+    var f = PRE[url];
+    if (f) { delete PRE[url]; if (f.onShow) f.onShow(); else { var m = /[?&]v=(\w+)/.exec(url); if (m) quiet('page', m[1]); } }   // 先読みしておいたページ：見せたことを記録
+    else { f = document.createElement('iframe'); f.src = url; f.url = url; f.ready = false; f.setAttribute('allow', 'clipboard-write; fullscreen');
+      f.onload = function () { f.ready = true; paint(); }; }
+    if (!f.parentNode) $('frames').appendChild(f); STACK.push(f); POS = STACK.length - 1;
+    while (STACK.length > KEEP) { STACK.splice(1, 1)[0].remove(); POS--; }
+    paint();
+  }
+  function openOut(u) { try { liff.openWindow({ url: u, external: false }); } catch (e) { location.href = u; } }   // ドライブ・Zoom など、学内塾の外のページ
+  $('back').onclick = function () { if (POS > 0) { var u = STACK[POS].url || ''; POS--; paint(); if (POS === 0 && /^pc$|[?&]pc=/.test(u) && T) fetchHub('h=' + encodeURIComponent(T), 'h'); } };   // v1.91：［欠席・帰る時間の連絡］から戻ったら、「送ってある連絡」を新しくする
+  $('fwd').onclick = function () { if (POS < STACK.length - 1) { POS++; paint(); } };
+  $('close').onclick = function () { try { if (window.liff && liff.isInClient()) { liff.closeWindow(); return; } } catch (e) {} show('LINEのトーク画面に戻ってください。', false); };
+  // 開いたページ（ファイルの画面など）から届く合図
+  window.addEventListener('message', function (e) {
+    if (!/\.googleusercontent\.com$/.test(e.origin) || !e.data || !e.data.gk) return;
+    if (e.data.gk === 'hello') { try { e.source.postMessage({ gk: 'shell' }, e.origin); } catch (er) {} return; }
+    var u = String(e.data.url || '');
+    if (e.data.gk === 'go' && u.indexOf(GAS_URL) === 0) go(u);
+    else if (e.data.gk === 'open' && /^https:\/\//.test(u)) openOut(u);
+  });
+  // 学内塾のページの中のリンク：学内塾のページは枠の中で、外のページはLINEの中の別画面で開く
+  $('hub').addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return; e.preventDefault();
+    var u = a.href; if (D && D.pc && a.getAttribute('href') === D.contact) pcGo(); else if (u.indexOf(GAS_URL) === 0) go(u); else if (/^https:\/\//.test(u)) openOut(u);
+  });
+
+  /* ---------- 学内塾のシステムとのやりとり ---------- */
+  function getJ(q) { return fetch(GAS_URL + '?' + q, { cache: 'no-store' }).then(function (r) { return r.json(); }); }
+  function api(a, id) { return getJ('j=act&t=' + encodeURIComponent(T) + '&a=' + encodeURIComponent(a) + '&id=' + encodeURIComponent(id || '')).then(function (r) { if (r && r.err) throw new Error(r.err); return r; }); }
+  function quiet(a, id) { if (T) api(a, id).catch(function () {}); }
+  function save() { if (D) store('gk_d', JSON.stringify({ at: Date.now(), d: D })); }
+
+  /* ---------- 学内塾のページを描く ---------- */
+  // v1.120：いま開いている画面のボタンは出さず、残りの7つと［設定］の8つを4列×2段に並べる（［設定］を開いているときは、メニューの8つ）
+  function drawTabs(){ tabsIn($('tabs'), TAB); }
+  function tabsIn(tb, cur){
+    tb.className = 'tabs ' + ({'大':'L','小':'S'}[D.tsize] || '');
+    tb.innerHTML = TABS.filter(function(x){ return x[0] !== cur; }).map(function(x){ var nw = (x[0] === 'dist' && D.newDist) || (x[0] === 'month' && D.newStudy);
+      return '<button data-t="' + x[0] + '"><i style="background:' + x[3] + '"><svg viewBox="0 0 24 24" width="68%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + x[1] + '</svg></i><em>' + x[2] + '</em>' + (nw ? '<span class="nw">NEW</span>' : '') + '</button>'; }).join('');
+    [].forEach.call(tb.querySelectorAll('button'), function(b){ b.onclick = function(){
+      if (b.dataset.t === 'pc') { if (D.pc) pcGo(); else if (D.contact) go(D.contact); else { FLASH = '欠席連絡は、いま受け付けていません。トークでお知らせください。'; draw(); } return; }   // v1.114：LINE のメニューと同じく［欠席連絡］も並べる
+      TAB = b.dataset.t; DET = null; FLASH = '';
+      if (TAB === 'dist' && D.newDist) { D.newDist = false; quiet('seen', 'dist'); }
+      else if (TAB === 'month' && D.newStudy) { D.newStudy = false; quiet('seen', 'month'); }
+      else quiet('seen', TAB);
+      if (POS > 0) { POS = 0; paint(); }   // ［欠席連絡］の画面から、ほかのボタンを押したとき
+      save(); draw(); $('hub').scrollTop = 0; }; });
+  }
+  function contactBox(){
+    var L = D.pcs || [];
+    return '<a class="btn" style="background:#C8467A;color:#fff;font-size:17px;padding:14px;margin:0 0 10px" href="' + esc(D.contact) + '">📮 欠席・帰る時間の連絡</a>' +
+      (L.length ? '<div class="card" style="padding:10px 14px"><b style="color:#2A2160">送ってある連絡</b>' + L.map(function(x){ return '<div style="margin-top:6px">' + esc(x.dw) + '　' + esc(x.who) + '　<b style="color:#C8467A">' + esc(x.text) + '</b></div>'; }).join('') + '</div>' : '');
+  }
+  function fbtn(href, label, sub, color){ return '<a class="fb" href="' + esc(href) + '" style="background:' + color + '"><b>' + label + '</b><small>' + sub + '</small></a>'; }
+  function early(x){ return !!(x.link && (x.link.atMs ? Date.now() < x.link.atMs : x.link.early)); }
+  function preloadTab(){
+    if (!D) return;
+    if (TAB === 'month' && D.study) preload(D.study + '&v=att');
+    else if (TAB === 'prints' && D.print) ['les', 'asg', 'self'].forEach(function (v) { preload(D.print + '&v=' + v); });
+    else if (TAB === 'cal') { (D.cal || []).forEach(function (x) { if (x.url && x.id) preload(x.url, function () { quiet('file', x.id); }); }); if (D.rsv) preload(D.rsv); }
+    else if (TAB === 'dist' && DET && DET.file) { var id = DET.id; preload(DET.file.url, function () { quiet('file', id); }); }
+  }
+  function draw(){
+    if (!D) return; drawTabs(); setTimeout(preloadTab, 0);
+    var v = $('v'), h = FLASH && !(TAB === 'dist' && DET) ? '<div class="flash">' + esc(FLASH) + '</div>' : '';
+    if (TAB === 'today' && D.contact) h += contactBox();   // v1.90：いちばん上に［欠席・帰る時間の連絡］と、送ってある連絡
+    if (TAB === 'today' || TAB === 'week') h += '<h2>' + (TAB === 'today' ? '今日' : '今週') + 'の出席</h2><div class="card pre">' + esc(TAB === 'today' ? D.today : D.week) + '</div>';
+    else if (TAB === 'month') h += '<h2>学習記録</h2>' + fbtn(D.study + '&v=att', '① 出席状況', '月ごとの利用日数・自習・講習の出席状況', '#1F8A5B') + fbtn(D.study + '&v=kadai', '② 課題状況', '居残り課題・プリントの取り組み状況', '#2D6FD1') +
+      fbtn(D.study + '&v=mendan', '③ 面談記録', '試験ごとの振り返り面談の記録', '#C8467A') + (D.kobe ? fbtn(D.study + '&v=kobe', '④ 個別指導', '個別指導の記録（お申し込みの方）', '#6A3FB5') : '');
+    else if (TAB === 'prints') h += '<h2>教材プリント</h2>' + fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
+    else if (TAB === 'bill') h += '<h2>請求書･明細書</h2>' + (D.bill ? fbtn(D.study + '&v=bill', '請求書･明細書を見る', '合言葉（4けた）を入れて開きます', '#0B7F95') : '<div class="card muted">いま、お渡ししている請求書・明細書はありません。<br>お渡しするときは、このLINEでお知らせします。</div>');
+    else if (TAB === 'cal') h += '<h2>学内塾カレンダー</h2>' + (D.cal.length ? D.cal.map(function(x){ return x.url ? '<a class="btn b1" href="' + esc(x.url) + '">' + esc(x.title) + 'を開く</a>' : '<div class="card"><b>' + esc(x.title) + '</b><div class="pre">' + esc(x.body) + '</div></div>'; }).join('') : '<p class="muted">カレンダーは、まだ掲載されていません。</p>') +
+      (D.rsv ? '<a class="btn" style="background:#E0801A;color:#fff;margin-top:16px" href="' + esc(D.rsv) + '">✓ 出席する講習を選ぶ</a>' : '');
+    else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">講習や自習室に来た日に、学内塾が終わったあと、その日の記録を「1日のまとめ」として1通のLINEでお知らせします。OFFにしても、［今日の出席］で見られます。</div>' +
+        '<div class="seg"><button data-act="notify" data-v="on" class="' + (D.notify ? 'on' : '') + '">ON</button><button data-act="notify" data-v="off" class="' + (D.notify ? '' : 'on') + '">OFF</button></div></div>' +
+        '<div class="card"><b style="color:#2A2160;font-size:16px">🔠 このページの上のボタン</b><div class="muted" style="margin-top:4px">このページのいちばん上に並ぶボタンの大きさです。</div><div class="seg">' +
+          ['大','中','小'].map(function(k){ return '<button data-act="tsize" data-v="' + k + '" class="' + (k === D.tsize ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' +
+        (D.sizes && D.sizes.length > 1 ? '<div class="card"><b style="color:#2A2160;font-size:16px">📐 トーク画面のメニューのサイズ</b><div class="muted" style="margin-top:4px">画面下のメニューの大きさです。小さくすると、トークが広く見えます。</div><div class="seg">' +
+          D.sizes.map(function(k){ return '<button data-act="size" data-v="' + k + '" class="' + (k === D.size ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' : '') +
+        '<div class="card qa"><b style="font-size:16px;margin-top:0">❓ 使い方・よくある質問</b>' + (D.faq || []).map(function(x){ return '<b>Q. ' + esc(x[0]) + '</b><div>' + esc(x[1]) + '</div>'; }).join('') +
+        (D.guide ? '<a class="btn b1" href="' + esc(D.guide) + '">📄 使い方の案内を開く</a>' : '') + '</div>';
+    else if (TAB === 'dist') h += '<h2>お知らせ</h2>' + (D.notices.length ? '<p class="muted" style="margin:-4px 2px 10px">件名を押すと、くわしい内容が見られます。</p>' + D.notices.map(function(x){
+        var op = DET && DET.id === x.id;   // 押したお知らせは、その下にくわしい内容を開く（もう一度押すと閉じる）
+        return '<div class="nt' + (x.important ? ' imp' : x.pin ? ' pin' : '') + (op ? ' op' : '') + '" data-id="' + esc(x.id) + '"><div><small>' + (x.important ? '❗重要　' : '') + (x.pin ? '📌 ' : '') + esc(x.when) + '</small><b>' + esc(x.title) + (x.file ? '　📎' : '') + (x.link ? '　🔗' : '') + '</b></div><span>' + (op ? '⌃' : '›') + '</span></div>' + (op ? detail(x) : ''); }).join('') + (D.moreN > 0 ? '<p class="muted">古いお知らせが、ほかに' + Number(D.moreN) + '件あります。くわしくは学内塾までお問い合わせください。</p>' : '') : '<p class="muted">掲載中のお知らせはありません。</p>');
+    v.innerHTML = h;
+    [].forEach.call(v.querySelectorAll('.nt'), function(el){ el.onclick = function(){
+      FLASH = ''; if (DET && DET.id === el.dataset.id) { DET = null; draw(); return; }   // もう一度押すと閉じる
+      DET = D.notices.filter(function(x){ return x.id === el.dataset.id; })[0]; draw(); quiet('open', DET.id);
+      var r = document.querySelector('.nt.op'); if (r) { var hub = $('hub'), top = r.getBoundingClientRect().top - hub.getBoundingClientRect().top - $('tabs').parentNode.offsetHeight - 6; hub.scrollTop += top; } }; });
+    [].forEach.call(v.querySelectorAll('[data-act]'), function(b){ b.onclick = function(){ if (b.dataset.v) setAct(b.dataset.act, b.dataset.v); else act(b.dataset.act); }; });
+  }
+  function detail(x){
+    var h = '<div class="card det">' + (FLASH ? '<div class="flash">' + esc(FLASH) + '</div>' : '') + (x.to ? '<div class="muted">' + esc(x.to) + 'まで掲載</div>' : '') +
+      (x.body ? '<div class="pre">' + esc(x.body) + '</div>' : '<p class="muted">（本文はありません）</p>') +
+      (x.file ? '<a class="btn b1" href="' + esc(x.file.url) + '">' + esc(x.file.label) + '</a>' : '') +
+      (x.ack ? (x.acked ? '<div class="ok">✓ 確認済みです</div>' : '<button class="btn bg" data-act="ack">✓ 確認しました</button>') : '') +
+      (x.staffPin ? '<div class="muted" style="text-align:center;margin-top:10px;color:#9a6b00">📌 学内塾がピン留めしています</div>' : '<button class="btn ' + (x.mine ? 'bw' : 'bp') + '" data-act="' + (x.mine ? 'unpin' : 'pin') + '">' + (x.mine ? 'ピンを外す' : '📌 ピン留めする') + '</button>') +
+      (x.link ? (early(x) ? '<button class="btn bz gray" data-act="link">' + esc(x.link.label) + '<small>' + esc(x.link.at) + 'から押せます</small></button>' : '<a class="btn bz" href="' + esc(x.link.url) + '">' + esc(x.link.label) + '</a>') : '');
+    return h + '</div>';
+  }
+  // v1.102：最新を受け取っている途中に押した分（OV）。あとから届いた「押す前の中身」で、表示が元に戻らないように、届いた中身にもう一度あてる
+  var OV = [];
+  function put(o){
+    if (!D) return; if (o.a === 'notify' || o.a === 'tsize' || o.a === 'size') { D[o.a] = o.v; return; }
+    (D.notices || []).forEach(function(x){ if (x.id !== o.id) return; if (o.a === 'ack') x.acked = true; else { x.mine = o.a === 'pin'; x.pin = x.mine || x.staffPin; } });
+    if (o.a !== 'ack') D.notices.sort(function(p, q){ return (q.important ? 2 : 0) + (q.pin ? 1 : 0) - (p.important ? 2 : 0) - (p.pin ? 1 : 0); });
+  }
+  function setAct(a, val){
+    var o = { a: a, v: a === 'notify' ? val === 'on' : val }, old = D[a];
+    var back = function(m){ OV = OV.filter(function(y){ return y !== o; }); if (D && !OV.some(function(y){ return y.a === a; })) D[a] = old; FLASH = m; save(); draw(); };   // 変えられなかったら、元の表示に戻す
+    OV.push(o); put(o); FLASH = '変更しています…'; save(); draw();
+    api(a, val).then(function(r){ if (r && r.msg && !r.ok) return back(r.msg); o.done = true; FLASH = (r && r.msg) || ''; draw(); }).catch(function(e){ back((e && e.message) || 'うまくいきませんでした。'); });
+  }
+  function act(a){
+    var x = DET; if (a === 'back' || !x) { DET = null; FLASH = ''; draw(); return; }
+    if (a === 'link') { if (!early(x)) { draw(); return; } FLASH = '⏰ ' + x.link.at + 'から参加できます（定刻の5分前から）。時間になったら、もう一度押してください。'; draw(); return; }
+    var did = function(){ var o = { a: a, id: x.id, done: true }; OV.push(o); put(o); };
+    api(a, x.id).then(function(r){
+      if (r && r.msg) FLASH = r.msg;
+      else if (a === 'ack') { did(); FLASH = '「' + x.title + '」を確認しました。ありがとうございます。'; }
+      else if (a === 'pin' || a === 'unpin') { did(); FLASH = a === 'pin' ? '📌 ピン留めしました。お知らせの一覧のいちばん上に出ます。' : 'ピン留めを外しました。'; }
+      save(); draw();
+    }).catch(function(e){ FLASH = (e && e.message) || 'うまくいきませんでした。'; draw(); });
+  }
+
+  /* ---------- 欠席・帰る時間の連絡（v1.110）：中身（D.pc）は学内塾のページといっしょに受け取ってあるので、別のページを読みこまずにすぐ出る。前の版の①のときは D.pc がなく、これまでどおり枠の中で開く ---------- */
+  var FRESH = false, PQ = 0, PC = { k: 0, open: '', ask: '', busy: {}, msg: '', bad: false };   // busy：送っている途中の連絡（子ども|日付 → 出す文）。PQ：送った回数（送る前に頼んだ古い答えで、表示を戻さない）
+  function pcEl(){ return STACK.filter(function(f){ return f.pc; })[0]; }
+  function pcGo(){
+    if (STACK[POS].pc) return; if (STACK[POS + 1] && STACK[POS + 1].pc) { POS++; paint(); pcDraw(); return; }
+    STACK.slice(POS + 1).forEach(function (f) { f.remove(); }); STACK = STACK.slice(0, POS + 1);
+    var f = document.createElement('div'); f.id = 'pc'; f.pc = true; f.url = 'pc'; f.ready = true; $('frames').appendChild(f); STACK.push(f); POS = STACK.length - 1;
+    PC.open = ''; PC.msg = ''; paint(); pcDraw(); setTimeout(function(){ quiet('page', 'contact'); }, 2500);
+  }
+  function pcClose(){ var f = pcEl(); if (!f) return; if (STACK[POS] === f) SUB = 'contact'; STACK.slice(STACK.indexOf(f)).forEach(function(x){ x.remove(); }); STACK = STACK.slice(0, STACK.indexOf(f)); POS = Math.min(POS, STACK.length - 1); PC.busy = {}; paint(); }   // 中身を消すとき（別の人・解除・最初の確認）：画面も消し、もう一度開けるようになったら出す
+  function jst(){ var d = new Date(Date.now() + 9 * 3600e3).toISOString(); return { d: d.slice(0, 10), h: Number(d.slice(11, 13)) + Number(d.slice(14, 16)) / 60 }; }
+  function pcKid(){ return D.pc.kids[PC.k] || D.pc.kids[0]; }
+  function pcDay(id, d){ var k = D && D.pc && D.pc.kids.filter(function(x){ return x.id === id; })[0]; return k && k.days.filter(function(x){ return x.date === d; })[0]; }
+  function pcPcs(){ var L = []; D.pc.kids.forEach(function(k){ k.days.forEach(function(d){ if (d.cur) L.push({ date: d.date, dw: d.dw, who: k.label, text: d.cur.text }); }); }); D.pcs = L.sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).slice(0, 10); }   // 学内塾のページの「送ってある連絡」も合わせる
+  function pcNote(){ var f = pcEl(), n = f && f.querySelector('.note'); if (n) n.textContent = !$('upd').className ? '' : /更新して/.test($('upd').textContent) ? 'このまま送れます（裏で最新の内容を確かめています）' : $('upd').textContent; }
+  function pcDraw(){
+    var f = pcEl(); if (!f || !D || !D.pc) return; var kid = pcKid(), now = jst(), ks = D.pc.kids, top = f.scrollTop, h = '', n = kid ? kid.days.length - 1 : 7;
+    h += '<div class="tw"><div class="tabs" id="tabs2"></div></div><header><h1>欠席・帰る時間の連絡</h1><div class="kids">' + (ks.length > 1 ? ks.map(function(x){ return '<button data-k="' + esc(x.id) + '" class="' + (x === kid ? 'on' : '') + '">' + esc(x.label) + '</button>'; }).join('') : kid ? '<b style="color:#2A2160">' + esc(kid.label) + '</b>' : '') + '</div><div class="note"></div><div class="fl' + (PC.bad ? ' err' : '') + '" role="status" aria-live="polite">' + esc(PC.msg) + '</div></header>' +
+      '<p class="lead">今日から' + (n === 7 ? '1週間' : n + '日') + '先まで送れます。今日の分は' + esc(D.pc.close) + '時までです。欠席の理由は、選ばなくても大丈夫です。送ったあとも、取り消し・変更ができます。</p><main>';
+    if (!kid) h += '<p class="none">登録されているお子さまがいません。</p>';
+    else h += kid.days.filter(function(d){ return FRESH || d.date >= now.d; }).map(function(d){   // 前回の中身のとき：過ぎた日は出さない・締め切りは時計で見る（送ったときに、①でもう一度確かめる）
+      if (!d.open) return '<div class="day off"><div class="dh"><b>' + esc(d.dw) + '</b><span class="none">学内塾はお休み</span></div></div>';
+      var b = PC.busy[kid.id + '|' + d.date], ok = d.newOk && (FRESH || d.date !== now.d || now.h < D.pc.close), at = function(a, v){ return ' data-a="' + a + '" data-d="' + d.date + '"' + (v === undefined ? '' : ' data-v="' + esc(v) + '"'); };
+      var s = '<div class="day' + (d.cur ? ' has' : '') + '"><div class="dh"><b>' + esc(d.dw) + '</b>' + (b ? '<span class="snd"><i></i>' + esc(b) + '</span>' : d.cur ? '<span class="cur">' + esc(d.cur.text) + (d.cur.other ? '<small style="display:block;font-weight:400;color:#5a5670;text-align:right">ほかの保護者の方（別のLINE）から</small>' : '') + '</span>' : '<span class="none">連絡なし</span>') + '</div>';
+      if (b) return s + '</div>';
+      if (d.cur || ok) s += '<div class="btns"><button class="ab"' + at('abs') + '>欠席</button><button' + at('back') + '>帰る時間</button>' + (d.cur ? '<button class="cx"' + at('cancel') + '>取り消す</button>' : '') + '</div>';
+      if (PC.open === 'a:' + d.date) s += '<div class="pick"><p>理由を選んでください（選ばなくても大丈夫です）。</p>' + (D.pc.reasons || []).map(function(r){ return '<button class="opt"' + at('absr', r) + '>' + esc(r) + '</button>'; }).join('') + '<button class="opt"' + at('absr', '') + ' style="color:#5a5670">理由は選ばずに欠席にする</button></div>';
+      if (PC.open === 'c:' + d.date) s += '<div class="pick" role="group" aria-label="取り消しの確認"><p>' + esc((d.cur && d.cur.other ? 'ほかの保護者の方（別のLINE）が送った連絡です。\n' : '') + 'この日の連絡（' + (d.cur ? d.cur.text : '') + '）を取り消しますか？' + (ok ? '' : '\n\n今日の分の受付は' + D.pc.close + '時までなので、取り消すと、もう一度送ることはできません。内容を変えるときは［欠席］か［帰る時間］を押してください。')).replace(/\n/g, '<br>') + '</p><button class="opt"' + at('cancely') + '>はい、取り消す</button><button class="opt"' + at('no') + '>やめる（このままにする）</button></div>';
+      if (PC.open === 'b:' + d.date) s += '<div class="pick"><p>帰る時間を選んでください。</p>' + d.bus.map(function(x){ return '<button class="opt"' + at('set', x) + '>🚌 ' + esc(x) + '</button>'; }).join('') + '<select' + at('pk') + '><option value="">〇時にお迎え（時刻を選ぶ）</option>' + d.pick.map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + 'にお迎え</option>'; }).join('') + '</select></div>';
+      return s + '</div>'; }).join('') || '<p class="none">最新の内容を読み込んでいます…</p>';
+    f.innerHTML = h + '</main>'; tabsIn($('tabs2'), 'pc'); f.scrollTop = top; pcNote();
+    [].forEach.call(f.querySelectorAll('[data-k]'), function(b){ b.onclick = function(){ PC.k = D.pc.kids.map(function(x){ return x.id; }).indexOf(b.dataset.k); PC.open = ''; PC.msg = ''; pcDraw(); }; });
+    [].forEach.call(f.querySelectorAll('button[data-a]'), function(b){ b.onclick = function(){ pcAct(b.dataset.a, b.dataset.d, b.dataset.v); }; });
+    var pk = f.querySelector('select'); if (pk) pk.onchange = function(){ if (pk.value) pcAct('set', pk.dataset.d, pk.value); };
+  }
+  function pcSay(m, bad){ PC.msg = m || ''; PC.bad = !!bad; if (POS === 0 && m) { FLASH = m; } draw(); pcDraw(); }
+  function pcAct(a, d, v){
+    var t = { abs: 'a:', back: 'b:', cancel: 'c:' }[a];
+    if (t) { PC.open = PC.open === t + d ? '' : t + d; PC.msg = ''; pcDraw(); return; }
+    if (a === 'no') { PC.open = ''; pcDraw(); return; }
+    if (!T) { pcSay('いま最新の内容を確かめています。少し待ってから、もう一度押してください。', true); return; }
+    var kind = a === 'absr' ? '欠席' : a === 'cancely' ? '取り消し' : '帰る時間', id = pcKid().id, key = id + '|' + d; if (PC.busy[key]) return;
+    PC.busy[key] = kind === '取り消し' ? '取り消しています…' : kind + 'を送っています…'; PC.open = ''; PC.msg = ''; pcDraw();   // 送っているあいだも、ほかの日・ほかのお子さんの分は押せる
+    var who = T, t0 = Date.now(), late = new Promise(function(_, ng){ setTimeout(function(){ ng(new TypeError('timeout')); }, 45000); }), end = function(){ delete PC.busy[key]; PQ++; };
+    Promise.race([getJ('j=act&t=' + encodeURIComponent(T) + '&a=pc&id=' + encodeURIComponent(JSON.stringify([id, d, kind, kind === '帰る時間' ? v : '', kind === '欠席' ? v : '']))), late]).then(function(r){
+      if (!D || !D.pc || uidOf(T) !== uidOf(who)) return; end();
+      if (!r || r.err || !r.ok) { pcSay((r && (r.err || r.msg)) || 'うまくいきませんでした。', true); fetchHub('h=' + encodeURIComponent(T), 'h'); return; }
+      var q = pcDay(id, d); if (q && r.cur) q.cur = r.cur[key] || null;   // いま送った日の分だけ直す（同時に送っている、ほかの日の表示を古い答えで戻さない）
+      pcPcs(); save(); pcSay(r.msg); quiet('perf', 'pw=' + Math.round((Date.now() - t0) / 100) / 10 + ',ps=' + Math.round((r.ms || 0) / 100) / 10);   // 送るのにかかった秒数（全体・①の中）
+    }).catch(function(){
+      if (!D || !D.pc || uidOf(T) !== uidOf(who)) return; end(); pcSay('電波が弱く、届いたかどうか分かりませんでした。電波のよいところで下の内容を確かめて、入っていないときは、もう一度送ってください。', true);
+      if (T) setTimeout(function(){ fetchHub('h=' + encodeURIComponent(T), 'h'); }, 1500);
+    });
+  }
+
+  /* ---------- 開く：前回の中身をすぐ出す → 最新を受け取って入れ替える ---------- */
+  function qp(k) {   // 開いたときの指定（LINEは ?liff.state=… の中に入れて渡すことがある）
+    var p = new URLSearchParams(location.search), v = p.get(k);
+    if (!v && p.get('liff.state')) { try { v = new URLSearchParams(decodeURIComponent(p.get('liff.state')).replace(/^[^?]*\?/, '')).get(k); } catch (e) {} }
+    return v || '';
+  }
+  function tabOf() { var to = qp('to'); return ['today', 'week', 'month', 'cal', 'prints', 'dist', 'bill', 'set'].indexOf(to) >= 0 ? to : 'today'; }
+  // トークのボタン（例：個別指導の記録を見る）から来たとき：ページを開いたあと、そのページをすぐ開く
+  var SUB = '';
+  function trySub() {
+    if (!SUB || !D) return; var u = '', s = SUB;
+    if (s === 'bill' && !D.bill) { if (!FRESH) return; SUB = ''; return; }   // まだない：最新が届くまで待ち、それでもなければ［請求書･明細書］のタブに「ありません」を出す
+    if (/^(att|kadai|mendan|kobe|bill)$/.test(s)) u = D.study + '&v=' + s;
+    else if (/^(les|asg|self)$/.test(s)) u = D.print + '&v=' + s;
+    else if (s === 'rsv') u = D.rsv;
+    else if (s === 'contact') { if (D.pc) { SUB = ''; pcGo(); return; } if (!FRESH || !D.contact) return; u = D.contact; }   // v1.90：欠席・帰る時間の連絡（前回の中身に、まだないときは最新を待つ）
+    else if (/^n:/.test(s)) { var id = s.slice(2), n = (D.notices || []).filter(function (x) { return x.id === id; })[0], c = (D.cal || []).filter(function (x) { return x.id === id; })[0];
+      if (n) { DET = n; draw(); u = n.file ? n.file.url : ''; } else if (c) u = c.url; else return; }   // 見つからないときは最新が届くのを待つ
+    SUB = ''; if (u) go(u);
+  }
+  function uidOf(h) { try { var b = h.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'); return atob(b + '==='.slice((b.length + 3) % 4)).split('\t')[1] || ''; } catch (e) { return ''; } }
+  // 覚えているしるしが、まだ使えそうか（v1.67：しるしは30日の期限つき）。昔の形・期限切れのものは使わず、LINEの確認で開き直す（前回の中身のリンクも古いので出さない）
+  function fresh(h) {
+    try { var b = h.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), f = atob(b + '==='.slice((b.length + 3) % 4)).split('\t');
+      if (f.length < 4 || !/^\d{8}$/.test(f[2])) return false;
+      var d = new Date(Date.now() + 9 * 3600e3);   // 日本の日付
+      return Number(f[2]) >= d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+    } catch (e) { return false; }
+  }
+  var RUN = 0;
+  function fetchHub(q, via) {
+    var run = ++RUN, pq = PQ; OV = OV.filter(function(o){ return !o.done; });
+    getJ('j=hub&' + q + '&to=' + TAB).then(function (r) {
+      if (run !== RUN) return;   // あとから別の問い合わせを始めたときは、古い答えは使わない
+      if (r && !r.ok && r.confirm && r.confirm.length) {   // v1.79n：最初の確認（答えるまで中身は出さない。このスマホに残した中身も消す）
+        T = r.t || T; store('gk_d', null); pcClose(); D = null; DET = null; $('v').innerHTML = ''; $('tabs').innerHTML = ''; $('upd').className = ''; askKid(r.confirm); return;
+      }
+      if (!r || !r.ok) {
+        if (r && r.auth && via === 'h') { H = ''; T = ''; store('gk_h', null); if (TOK) fetchHub('lf=' + encodeURIComponent(TOK), 'lf'); return; }   // 覚えていたしるしが使えない → LINEの確認で開く
+        if (r && (r.gone || r.auth)) { store('gk_d', null); store('gk_h', null); H = ''; T = ''; }   // 登録が解除された・しるしが使えない：このスマホに残した中身も消す
+        pcClose(); D = null; DET = null; $('v').innerHTML = ''; $('tabs').innerHTML = ''; $('upd').className = ''; show((r && r.msg) || '開けませんでした。', false); return;
+      }
+      T = H = r.t; store('gk_h', r.t);
+      var id = DET && DET.id, was = D && D.pc ? JSON.stringify([FRESH, D.pc]) : ''; if (D && D.pc && r.d.pc && (pq !== PQ || Object.keys(PC.busy).length)) { r.d.pc = D.pc; r.d.pcs = D.pcs; }   // 頼んだあとに連絡を送った：届いた中身は送る前のものかもしれないので、連絡の分は今のまま
+      D = r.d; FRESH = true; OV.forEach(put); if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; if (id) DET = D.notices.filter(function (x) { return x.id === id; })[0] || null;
+      save(); $('upd').className = ''; draw(); paint(); if (pcEl()) { if (!D.pc) pcClose(); else if (was !== JSON.stringify([FRESH, D.pc])) pcDraw(); pcNote(); } trySub(); if (SUB && /^n:/.test(SUB)) SUB = '';
+      if (PERF.f == null) { PERF.f = sec();
+        quiet('perf', (PERF.c != null ? 'c=' + PERF.c + ',' : '') + 'f=' + PERF.f + ',s=' + Math.round((r.ms || 0) / 100) / 10 + ',v=' + via + ',t=' + TAB); }
+    }).catch(function () {
+      if (run !== RUN) return;
+      if (D) { $('upd').textContent = '通信できませんでした。前回の内容を表示しています。'; $('upd').className = 'on'; pcNote(); } else show('通信できませんでした。電波のよいところで、もう一度開いてください。', false);
+    });
+  }
+  /* ---------- 最初の確認（v1.79n）：答えは学内塾のシステムに送る。［ちがう］のあとは何も出さない ---------- */
+  var NG = '';
+  function askKid(L) {
+    if (!L.length) { show('ありがとうございました。読み込んでいます…', true); fetchHub('h=' + encodeURIComponent(T), 'h'); return; }
+    var k = L[0]; box.style.display = 'flex'; box.querySelector('.spin').style.display = 'none';
+    $('msg').innerHTML = NG ? '<div class="kq">本当に「ちがう」でよいですか？</div><div class="ks">このページは見られなくなり、学内塾に連絡が届きます。</div><button class="kn" id="kY">はい、ちがいます</button><button class="kb" id="kN">もどる</button>'
+      : '<div class="ks">はじめに確かめさせてください。</div><div class="kq">' + esc(k) + 'のお子さんで<br>合っていますか？</div><button class="ky" id="kY">合っている</button><button class="kn" id="kN">ちがう</button>';
+    $('kY').onclick = function () { var a = (NG ? 'ng|' : 'ok|') + k; NG = ''; show('送っています…', true);
+      api('confirm', a).then(function (r) {
+        if (r && r.stop) { store('gk_d', null); store('gk_h', null); H = ''; T = ''; show(r.msg || '', false); return; }
+        askKid((r && r.confirm) || []);
+      }).catch(function (e) { show((e && e.message) || 'うまくいきませんでした。', false); }); };
+    $('kN').onclick = function () { NG = NG ? '' : k; askKid(L); };
+  }
+  TAB = tabOf(); SUB = qp('sub');
+  if (!SUB && TAB === 'bill') SUB = 'bill';   // v1.114：メニューの［請求書･明細書］は、あれば合言葉のページまでそのまま進む
+  if (!SUB && !/[?&](to|sub|liff\.state)=/.test(location.search)) SUB = 'contact';   // v1.111：メニューの［欠席・帰る時間の連絡］は、何も付けずに開く（付けると、LINE の部品がページをもう一度読みこむ）
+  var H = load('gk_h');
+  if (H && !fresh(H)) { store('gk_d', null); store('gk_h', null); H = ''; }   // 期限切れ・昔の形：前回の中身ごと捨てる
+  if (H && uidOf(H)) {   // 2回目から：前回の中身をすぐ出して、同時に最新を取りに行く（LINEの確認は待たない）
+    T = H;
+    try { var c = JSON.parse(load('gk_d') || 'null'); if (c && c.d) { D = c.d; if (/[?&]c=/.test(D.contact || '')) D.contact = '';   /* v1.108：前の版の連絡のリンクは開けない。最新が届くまで待つ */ if (TAB === 'dist') D.newDist = false; if (TAB === 'month') D.newStudy = false; $('upd').className = 'on'; draw(); PERF.c = sec(); trySub(); } } catch (e) {}
+    fetchHub('h=' + encodeURIComponent(H), 'h');
+  } else H = '';
+  paint();
+  // LINEの部品は、画面を出したあとに読む（v1.110：部品を待つあいだ、前回の中身も出なかった）
+  document.addEventListener('DOMContentLoaded', function () {
+  if (typeof liff === 'undefined') {   // LINEの部品が読めない（プレビュー・通信の制限など）
+    if (!H) show('このページは、LINEの公式アカウントのメニューから開いてください。', false);
+  } else liff.init({ liffId: LIFF_ID }).then(function () {
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    TOK = liff.getIDToken() || '';
+    if (!TOK) { if (!D) show('開けませんでした（LIFFの設定で「openid」を有効にしてください）。', false); return; }
+    var me = ''; try { me = (liff.getDecodedIDToken() || {}).sub || ''; } catch (e) {}
+    if (H && me && me === uidOf(H)) return;   // 覚えていたしるしと同じ人：そのまま
+    if (H || D) { store('gk_d', null); store('gk_h', null); pcClose(); D = null; DET = null; H = ''; T = ''; $('upd').className = ''; paint(); }   // 別の人だった：前の人の中身は消す
+    fetchHub('lf=' + encodeURIComponent(TOK), 'lf');
+  }).catch(function () {
+    if (!D) show('開けませんでした。LINEのトーク画面に戻り、メニューのボタンをもう一度押してください。', false);
+  });
+  });
 </script>
 <style>cn-b{display:inline-flex;flex:none;align-items:center;justify-content:center;width:1.22em;height:1.22em;border:.11em solid currentColor;border-radius:50%;font-size:.86em;font-weight:800;line-height:1;margin-right:.28em;vertical-align:.06em;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;box-sizing:border-box;font-feature-settings:"tnum"}</style>
 <script>(function(){ /* ①②③ を、ほかの文字と同じ太さの丸数字にそろえる */
 var RE = /[①-⑨]/;
 function fix(root){ var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list = [], n;
-  
-while ((n = w.nextNode())) { if (RE.test(n.nodeValue) && !(n.parentNode && /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentNode.nodeName))) list.push(n); }
-  
-list.forEach(function(t){ var f = document.createDocumentFragment(), s = t.nodeValue, i, last = 0;
-    
-for (i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c >= 0x2460 && c <= 0x2468) { if (i > last) f.appendChild(document.createTextNode(s.slice(last, i)));
-      
-var b = document.createElement('cn-b'); b.textContent = String(c - 0x245F); f.appendChild(b); last = i + 1; if (s.charAt(last) === ' ' || s.charAt(last) === '\u3000') last++; } }
-    
-if (last < s.length) f.appendChild(document.createTextNode(s.slice(last))); t.parentNode.replaceChild(f, t); }); }
+  while ((n = w.nextNode())) { if (RE.test(n.nodeValue) && !(n.parentNode && /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentNode.nodeName))) list.push(n); }
+  list.forEach(function(t){ var f = document.createDocumentFragment(), s = t.nodeValue, i, last = 0;
+    for (i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c >= 0x2460 && c <= 0x2468) { if (i > last) f.appendChild(document.createTextNode(s.slice(last, i)));
+      var b = document.createElement('cn-b'); b.textContent = String(c - 0x245F); f.appendChild(b); last = i + 1; if (s.charAt(last) === ' ' || s.charAt(last) === '\u3000') last++; } }
+    if (last < s.length) f.appendChild(document.createTextNode(s.slice(last))); t.parentNode.replaceChild(f, t); }); }
 function go(){ fix(document.body); new MutationObserver(function(ms){ ms.forEach(function(m){ [].forEach.call(m.addedNodes, function(x){ if (x.nodeType === 1) fix(x); else if (x.nodeType === 3 && x.parentNode && RE.test(x.nodeValue)) fix(x.parentNode); }); if (m.type === 'characterData' && m.target.parentNode) fix(m.target.parentNode); }); }).observe(document.body, { childList: true, subtree: true, characterData: true }); }
 if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); })();</script>
 </body>
