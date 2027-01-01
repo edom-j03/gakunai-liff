@@ -222,14 +222,14 @@
     h += '</div>' + (by[CV.s] ? '<div class="pn"><b>' + cvDay(CV.s) + '</b>' + by[CV.s].map(function(x){ return '<div>' + (x[1] ? esc(x[1]) + '〜　' : '') + esc(x[2]) + (x[4] ? '　<b>出席予約ずみ</b>' : '') + (x[3] ? '<br><span class="muted">' + esc(x[3]) + '</span>' : '') + '</div>'; }).join('') + '</div>' : '');
     return '<div class="cv">' + h + '<div class="lg"><span class="cp en on">英語</span> <span class="cp ma on">数学</span> 色でぬってあるのが、出席予約した講習です。講習のある日を押すと、くわしい内容が出ます。</div></div>';
   }
-  function calPdf(y, m, M, next){   // v1.144：月の名前の左の［PDFで確認］と（暫定）。{ url, z, f }。f＝掲載したファイル：その月の名前が付いたもの。月の名前が無いファイルが1つだけのときは、それ。無い月は、この画面の予定から作ったPDF
-    var L = D.cal.filter(function(x){ return x.url; }), nz = function(x){ return String(x.title || '').normalize('NFKC'); }, a = L.filter(function(x){ var s = nz(x); return new RegExp('(^|[^0-9])0?' + m + '月').test(s) && (!/20[0-9][0-9]年(?!度)/.test(s) || s.indexOf(y + '年') >= 0); })[0], b = L.filter(function(x){ return !/[0-9]月/.test(nz(x)); }), f = a || (b.length === 1 ? b[0] : null);
-    var z = a && /暫定/.test(nz(a)) || (next && !a);   // 確定していない月＝来月から先で、その月のカレンダーを掲載していない月。掲載した件名に「暫定」とあれば、いつでも（暫定）
-    return { f: f, z: !!z, url: f ? f.url : D.calp ? D.calp + '&y=' + M + '&k=' + CV.k + (z ? '&z=1' : '') : '' };
+  function calPdf(y, m, M, next){   // v1.145：［PDFで確認］は、その月の名前が付いた、掲載してあるPDF。掲載がない月は、この画面の予定から作ったPDF。z：（暫定）＝来月から先で、その月の名前が付いたファイルを掲載していない月。掲載した件名に「暫定」とあれば、いつでも（暫定）
+    var nz = function(x){ return String(x.title || '').normalize('NFKC'); }, a = D.cal.filter(function(x){ var s = nz(x); return x.url && new RegExp('(^|[^0-9])0?' + m + '月').test(s) && (!/20[0-9][0-9]年(?!度)/.test(s) || s.indexOf(y + '年') >= 0); })[0], z = a ? /暫定/.test(nz(a)) : next;
+    return { z: !!z, url: a ? a.url : D.calp ? D.calp + '&y=' + M + '&k=' + CV.k + (z ? '&z=1' : '') : '' };
   }
+  function calCards(){ return D.cal.filter(function(x){ return !x.url || !/[0-9]月/.test(String(x.title || '').normalize('NFKC')); }); }   // v1.145：表の下に出すもの。月ごとのカレンダーのファイルは出さない（上の［PDFで確認］で見る）。月の名前が無いファイル（年間予定など）は出す
   function calTab(){   // ダウンロード：PDF（画像）を、画面いっぱいに開く
     var H = calHtml(); return (D.rsv ? '<a class="btn" target="_top" style="background:#E0801A;color:#fff;margin:0 0 12px" href="' + esc(D.rsv) + '">出席予約<small>（出席を希望する講習を選択してください。）</small></a>' : '') + H +
-      D.cal.filter(function(x){ return !CV.P || x !== CV.P.f; }).map(function(x){ return x.url ? '<div class="card dl"><b>' + esc(x.title) + '</b><a target="_top" href="' + esc(x.url) + '">ダウンロード</a></div>' : '<div class="card"><b>' + esc(x.title) + '</b><div class="pre">' + esc(x.body) + '</div></div>'; }).join('') + (D.cal.length || D.calx ? '' : '<p class="muted">カレンダーは、まだ掲載されていません。</p>');
+      calCards().map(function(x){ return x.url ? '<div class="card dl"><b>' + esc(x.title) + '</b><a target="_top" href="' + esc(x.url) + '">ダウンロード</a></div>' : '<div class="card"><b>' + esc(x.title) + '</b><div class="pre">' + esc(x.body) + '</div></div>'; }).join('') + (D.cal.length || D.calx ? '' : '<p class="muted">カレンダーは、まだ掲載されていません。</p>');
   }
   function calBind(v){ slotFit('.cv .gr'); [].forEach.call(v.querySelectorAll('[data-cv]'), function(b){ b.onclick = function(){ var c = b.dataset.cv, z = c.slice(1); if (c.charAt(0) === 'k') { CV.k = Number(z); CV.s = ''; } else if (c.charAt(0) === 'm') { CV.m = z; CV.s = ''; } else CV.s = CV.s === z ? '' : z; draw(); }; }); }
   function pcsHtml(){   // 欠席連絡の状況（［出席状況］の下）
@@ -247,7 +247,7 @@
     if (!D) return;
     if (TAB === 'month' && D.study) preload(D.study + '&v=att');
     else if (TAB === 'prints' && D.print) ['les', 'asg', 'self'].forEach(function (v) { preload(D.print + '&v=' + v); });
-    else if (TAB === 'cal') { (D.cal || []).slice(0, 2).forEach(function (x) { if (x.url && x.id) preload(x.url, function () { quiet('file', x.id); }); }); if (D.rsv) preload(D.rsv); }
+    else if (TAB === 'cal') { calCards().slice(0, 2).forEach(function (x) { if (x.url && x.id) preload(x.url, function () { quiet('file', x.id); }); }); if (D.rsv) preload(D.rsv); }
     else if (TAB === 'dist' && DET && DET.file) { var id = DET.id; preload(DET.file.url, function () { quiet('file', id); }); }
   }
   function draw(){
