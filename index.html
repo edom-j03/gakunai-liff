@@ -75,7 +75,7 @@
   #pc .kids{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}#pc .kids button{font:inherit;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .kids button.on{background:#2A2160;color:#fff;border-color:#2A2160}
   #pc .day{border-top:1px solid #e9e7f0;padding:8px 0}#pc .day:last-child{padding-bottom:0}#pc .cur{font-weight:800;color:#C8467A}#pc .none{font-size:13px;color:#706c84}
   #pc .snd{font-size:14px;font-weight:800;color:#2A2160;display:flex;align-items:center;gap:8px}#pc .snd i{width:16px;height:16px;border:2.5px solid #d5d3de;border-top-color:#2A2160;border-radius:50%;animation:s .8s linear infinite;flex:none}
-  #pc .btns{display:flex;gap:8px;margin-top:4px}#pc .btns button{flex:1;min-width:0;white-space:nowrap;font:inherit;font-size:15px;font-weight:800;padding:9px 6px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .btns .ab{border-color:#E2B9B5;color:#B3261E}#pc .rr .cur{flex:1;min-width:0}#pc .btns .cx{background:#e4e1ee;border-color:#b9b4d0}
+  #pc .btns{display:flex;gap:6px;margin-top:4px}#pc .btns button{flex:1;min-width:0;white-space:nowrap;font:inherit;font-size:15px;font-weight:800;padding:9px 6px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .btns .ab{border-color:#E2B9B5;color:#B3261E}#pc .rr .cur{flex:1;min-width:0}#pc .btns .cx{background:#e4e1ee;border-color:#b9b4d0}
   #pc .pick{margin-top:8px;border-top:1px dashed #e3e1ea;padding-top:8px}#pc .pick p{margin:0 0 6px;font-size:13px;color:#5a5670}#pc .opt{display:block;width:100%;margin:6px 0;font:inherit;font-size:15px;font-weight:700;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160;text-align:left}#pc select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff}
   #pc .fl{background:#1E8A5A;color:#fff;font-weight:800;padding:10px 12px;border-radius:12px;margin:8px 6px 2px;line-height:1.6}#pc .fl.err{background:#B3261E}
   .muted{color:#6b6880;font-size:13.5px}.ok{color:#0d7a50;font-weight:800;text-align:center;margin-top:10px}.flash{background:#2A2160;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
@@ -104,9 +104,8 @@
   if (window.top !== window.self) { document.body.innerHTML = ''; throw new Error('framed'); }
   var T0 = Date.now(), PERF = { c: null, f: null };
   var TAB = 'today', D = null, DET = null, FLASH = '', T = '', TOK = '';
-  var TABS = [['pc','<path d="M19 12.5V20a1.5 1.5 0 01-1.5 1.5h-12A1.5 1.5 0 014 20V5.5A1.5 1.5 0 015.5 4H12M10 14.5l.7-3.2L18.8 3.2a1.6 1.6 0 012.3 2.3L13.2 13.700z"/>','欠席連絡','#DB3A38'],
-    ['today','<text x="12" y="19.2" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="none">日</text>','今日の出席','#2563EB'],
-    ['week','<text x="12" y="19.2" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="none">週</text>','今週の出席','#12885A'],
+  var TABS = [['pc','<path d="M19 12.5V20a1.5 1.5 0 01-1.5 1.5h-12A1.5 1.5 0 014 20V5.5A1.5 1.5 0 015.5 4H12M10 14.5l.7-3.2L18.8 3.2a1.6 1.6 0 012.3 2.3L13.2 13.700z"/>','欠席･遅刻の連絡','#DB3A38'],
+    ['today','<path d="M4.500 12.800l5 5L19.500 7"/>','出席の記録','#2563EB'],
     ['month','<path d="M12 6.3C9.8 4.7 6.8 4.3 3 4.5v13.700c3.8-.2 6.8.2 9 1.8 2.2-1.6 5.2-2 9-1.8V4.5c-3.8-.2-6.8.2-9 1.8zM12 6.3V20"/>','学習記録','#7A4A22'],
     ['dist','<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.8 1.5H4.200zM10 21h4"/>','お知らせ','#8B3FD1'],
     ['cal','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h.1M12 14h.1M16 14h.1M8 17.3h.1M12 17.3h.1"/>','カレンダー','#F0A30A'],
@@ -187,9 +186,9 @@
   function tabsIn(tb, cur){
     tb.className = 'tabs ' + ({'大':'L','小':'S'}[D.tsize] || '');
     tb.innerHTML = TABS.filter(function(x){ return x[0] !== 'set'; }).map(function(x){ var nw = (x[0] === 'dist' && D.newDist) || (x[0] === 'month' && D.newStudy);
-      return '<button data-t="' + x[0] + '"' + (x[0] === cur ? ' class="on" aria-current="page"' : '') + ' style="--c:' + x[3] + '"><i style="background:' + x[3] + '"><svg viewBox="0 0 24 24" width="68%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + x[1] + '</svg></i><em>' + x[2] + '</em>' + (nw ? '<span class="nw">NEW</span>' : '') + '</button>'; }).join('');
+      return '<button data-t="' + x[0] + '"' + (x[0] === cur ? ' class="on" aria-current="page"' : '') + ' style="--c:' + x[3] + (x[0] === 'pc' ? ';grid-column:span 2' : '') + '"><i style="background:' + x[3] + '"><svg viewBox="0 0 24 24" width="68%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + x[1] + '</svg></i><em>' + x[2] + '</em>' + (nw ? '<span class="nw">NEW</span>' : '') + '</button>'; }).join('');
     [].forEach.call(tb.querySelectorAll('button'), function(b){ b.onclick = function(){
-      if (b.dataset.t === 'pc') { if (cur === 'pc') return; if (D.pc) pcGo(); else if (D.contact) go(D.contact); else { FLASH = '欠席連絡は、いま受け付けていません。トークでお知らせください。'; draw(); } return; }   // v1.114：LINE のメニューと同じく［欠席連絡］も並べる
+      if (b.dataset.t === 'pc') { if (cur === 'pc') return; if (D.pc) pcGo(); else if (D.contact) go(D.contact); else { FLASH = '欠席･遅刻の連絡は、いま受け付けていません。トークでお知らせください。'; draw(); } return; }   // v1.114：LINE のメニューと同じく［欠席連絡］も並べる
       openTab(b.dataset.t); }; });
   }
   // v1.127：［カレンダー］の月の表（［出席予約］と同じ形。見るだけ）。終わった週は出さない。中継ページと HUB_HTML_ で同じもの（逆スラッシュは使わない）
@@ -228,7 +227,7 @@
       D.cal.map(function(x){ return x.url ? '<div class="card dl"><b>' + esc(x.title) + '</b><a target="_top" href="' + esc(x.url) + '">ダウンロード</a></div>' : '<div class="card"><b>' + esc(x.title) + '</b><div class="pre">' + esc(x.body) + '</div></div>'; }).join('') + (D.cal.length || D.calx ? '' : '<p class="muted">カレンダーは、まだ掲載されていません。</p>');
   }
   function calBind(v){ slotFit('.cv .gr'); [].forEach.call(v.querySelectorAll('[data-cv]'), function(b){ b.onclick = function(){ var c = b.dataset.cv, z = c.slice(1); if (c.charAt(0) === 'k') { CV.k = Number(z); CV.s = ''; } else if (c.charAt(0) === 'm') { CV.m = z; CV.s = ''; } else CV.s = CV.s === z ? '' : z; draw(); }; }); }
-  function pcsHtml(){   // 欠席連絡の状況（［今週の出席］の下）
+  function pcsHtml(){   // 欠席連絡の状況（［出席の記録］の下）
     var L = D.pcs || []; return '<div class="card" style="padding:10px 14px"><b style="color:#2A2160">欠席連絡の状況</b>' + (L.length ? L.map(function(x){ return '<div style="margin-top:6px">' + esc(x.dw) + '　' + esc(x.who) + '　<b style="color:#C8467A">' + esc(x.text) + '</b></div>'; }).join('') : '<div class="muted" style="margin-top:6px">今日から先の連絡はありません</div>') + '</div>';
   }
   // v1.125：日付と中身を2つの列に分け、「記録なし」などの始まりを縦にそろえる
@@ -249,19 +248,18 @@
   function draw(){
     if (!D) return; drawTabs(); setTimeout(preloadTab, 0);
     var v = $('v'), h = FLASH && !(TAB === 'dist' && DET) ? '<div class="flash">' + esc(FLASH) + '</div>' : '';
-    if (TAB === 'today' || TAB === 'week') h += '<h2>' + (TAB === 'today' ? '今日' : '今週') + 'の出席</h2>' + recHtml(TAB === 'today' ? D.today : D.week) + (TAB === 'week' ? pcsHtml() : '');
+    if (TAB === 'today') h += '<h2>今日の出席</h2>' + recHtml(D.today) + '<h2>今週の出席</h2>' + recHtml(D.week) + pcsHtml();   // v1.141：2つのページを1つにした
     else if (TAB === 'month') h += '<h2>学習記録</h2>' + fbtn(D.study + '&v=att', '① 出席状況', '月ごとの利用日数・自習・講習の出席状況', '#1F8A5B') + fbtn(D.study + '&v=kadai', '② 課題状況', '居残り課題・プリントの取り組み状況', '#2D6FD1') +
       fbtn(D.study + '&v=mendan', '③ 面談記録', '試験ごとの振り返り面談の記録', '#C8467A') + (D.kobe ? fbtn(D.study + '&v=kobe', '④ 個別指導', '個別指導の記録（お申し込みの方）', '#6A3FB5') : '');
     else if (TAB === 'prints') h += '<h2>教材プリント</h2>' + fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
     else if (TAB === 'bill') h += '<h2>請求書･明細書</h2>' + (D.bill ? fbtn(D.study + '&v=billS', '① 振込請求書', '講習など、お振込でお支払いいただく分です。', '#0B7F95') + fbtn(D.study + '&v=billM', '② 引落明細書', '月謝など、口座から引き落としになる分です。', '#2D6FD1') : '<div class="card muted">いま、お渡ししている請求書・明細書はありません。<br>お渡しするときは、このLINEでお知らせします。</div>');
     else if (TAB === 'cal') h += calTab();
-    else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">講習や自習室に来た日に、EdOMが終わったあと、その日の記録を「1日のまとめ」として1通のLINEでお知らせします。OFFにしても、［今日の出席］で見られます。</div>' +
+    else if (TAB === 'set') h += '<h2>設定</h2><div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">講習や自習室に来た日に、EdOMが終わったあと、その日の記録を「1日のまとめ」として1通のLINEでお知らせします。OFFにしても、［出席の記録］で見られます。</div>' +
         '<div class="seg"><button data-act="notify" data-v="on" class="' + (D.notify ? 'on' : '') + '">ON</button><button data-act="notify" data-v="off" class="' + (D.notify ? '' : 'on') + '">OFF</button></div></div>' +
-        '<div class="card"><b style="color:#2A2160;font-size:16px">🔠 このページの上のボタン</b><div class="muted" style="margin-top:4px">このページのいちばん上に並ぶボタンの大きさです。</div><div class="seg">' +
-          ['大','中','小'].map(function(k){ return '<button data-act="tsize" data-v="' + k + '" class="' + (k === D.tsize ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' +
-        (D.sizes && D.sizes.length > 1 ? '<div class="card"><b style="color:#2A2160;font-size:16px">📐 トーク画面のメニューのサイズ</b><div class="muted" style="margin-top:4px">画面下のメニューの大きさです。小さくすると、トークが広く見えます。</div><div class="seg">' +
-          D.sizes.map(function(k){ return '<button data-act="size" data-v="' + k + '" class="' + (k === D.size ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' : '') +
-        '<div class="card qa"><b style="font-size:16px;margin-top:0">❓ 使い方・よくある質問</b>' + (D.faq || []).map(function(x){ return '<b>Q. ' + esc(x[0]) + '</b><div>' + esc(x[1]) + '</div>'; }).join('') +
+        (D.gnt ? '<div class="card"><b style="color:#2A2160;font-size:16px">🚪 入室・退室の通知</b><div class="muted" style="margin-top:4px">お子さんが［入室］［退室］のボタンを押したときに、LINEでお知らせします。</div><div class="seg">' + [['退室だけ', '退室だけ'], ['両方', '入室も退室も'], ['なし', 'なし']].map(function(k){ return '<button data-act="gnt" data-v="' + k[0] + '" style="font-size:14px" class="' + (k[0] === D.gnt ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div></div>' : '') +
+      '<div class="card"><b style="color:#2A2160;font-size:16px">🔠 ボタンの大きさ</b><div class="muted" style="margin-top:4px">このページの上のボタンと、トーク画面の下のメニューの大きさです。</div><div class="seg">' +
+        ['大','中','小'].map(function(k){ return '<button data-act="both" data-v="' + k + '" class="' + (k === D.tsize ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' +
+      '<div class="card qa"><b style="font-size:16px;margin-top:0">❓ 使い方・よくある質問</b>' + (D.faq || []).map(function(x){ return '<b>Q. ' + esc(x[0]) + '</b><div>' + esc(x[1]) + '</div>'; }).join('') +
         (D.guide ? '<a class="btn b1" href="' + esc(D.guide) + '">📄 使い方の案内を開く</a>' : '') + '</div>';
     else if (TAB === 'dist') h += '<h2>お知らせ</h2>' + (D.notices.length ? '<p class="muted" style="margin:-4px 2px 10px">件名を押すと、くわしい内容が見られます。</p>' + D.notices.map(function(x){
         var op = DET && DET.id === x.id;   // 押したお知らせは、その下にくわしい内容を開く（もう一度押すと閉じる）
@@ -285,15 +283,16 @@
   // v1.102：最新を受け取っている途中に押した分（OV）。あとから届いた「押す前の中身」で、表示が元に戻らないように、届いた中身にもう一度あてる
   var OV = [];
   function put(o){
-    if (!D) return; if (o.a === 'notify' || o.a === 'tsize' || o.a === 'size') { D[o.a] = o.v; return; }
+    if (!D) return; if (o.a === 'notify' || o.a === 'tsize' || o.a === 'size' || o.a === 'gnt') { D[o.a] = o.v; return; }
     (D.notices || []).forEach(function(x){ if (x.id !== o.id) return; if (o.a === 'ack') x.acked = true; else { x.mine = o.a === 'pin'; x.pin = x.mine || x.staffPin; } });
     if (o.a !== 'ack') D.notices.sort(function(p, q){ return (q.important ? 2 : 0) + (q.pin ? 1 : 0) - (p.important ? 2 : 0) - (p.pin ? 1 : 0); });
   }
   function setAct(a, val){
+    var key = a; if (a === 'both') a = 'tsize';   // v1.141：大きさは1つの設定で、ページとトークの両方を変える
     var o = { a: a, v: a === 'notify' ? val === 'on' : val }, old = D[a];
     var back = function(m){ OV = OV.filter(function(y){ return y !== o; }); if (D && !OV.some(function(y){ return y.a === a; })) D[a] = old; FLASH = m; save(); draw(); };   // 変えられなかったら、元の表示に戻す
     OV.push(o); put(o); FLASH = '変更しています…'; save(); draw();
-    api(a, val).then(function(r){ if (r && r.msg && !r.ok) return back(r.msg); o.done = true; FLASH = (r && r.msg) || ''; draw(); }).catch(function(e){ back((e && e.message) || 'うまくいきませんでした。'); });
+    api(key, val).then(function(r){ if (r && r.msg && !r.ok) return back(r.msg); o.done = true; FLASH = (r && r.msg) || ''; draw(); }).catch(function(e){ back((e && e.message) || 'うまくいきませんでした。'); });
   }
   function act(a){
     var x = DET; if (a === 'back' || !x) { DET = null; FLASH = ''; draw(); return; }
@@ -325,34 +324,37 @@
   function pcDraw(){
     var f = pcEl(); if (!f || !D || !D.pc) return; var kid = pcKid(), now = jst(), ks = D.pc.kids, top = f.scrollTop, h = '', n = kid ? kid.days.length - 1 : 7;
     // v1.127：［今日の出席］［今週の出席］と同じ見た目（見出し → 白いカードに、日付と中身を2列）
-    h += '<header><div class="tabs" id="tabs2"></div><div class="note"></div><div class="fl' + (PC.bad ? ' err' : '') + '" role="status" aria-live="polite">' + esc(PC.msg) + '</div></header><main><h2>欠席連絡</h2>' +
+    h += '<header><div class="tabs" id="tabs2"></div><div class="note"></div><div class="fl' + (PC.bad ? ' err' : '') + '" role="status" aria-live="polite">' + esc(PC.msg) + '</div></header><main><h2>欠席･遅刻の連絡</h2>' +
       (ks.length > 1 ? '<div class="kids">' + ks.map(function(x){ return '<button data-k="' + esc(x.id) + '" class="' + (x === kid ? 'on' : '') + '">' + esc(x.label) + '</button>'; }).join('') + '</div>' : '') + '<div class="card rec">' + (kid ? '<div>📝 ' + esc(kid.label) + '　' + (kid.days.filter(function(d){ return d.date >= now.d; })[0] || kid.days[0]).dw.replace(/[(].*/, '') + '〜' + kid.days[n].dw.replace(/[(].*/, '') + 'の連絡</div>' : '') +
-      '<div class="rn" style="margin:0 0 4px">今日から' + (n === 7 ? '1週間' : n + '日') + '先まで送れます。今日の分は' + esc(D.pc.close) + '時までです。<br>送ったあとも、修正・取消ができます。</div>';
+      '<div class="rn" style="margin:0 0 4px">今日から' + (n === 7 ? '1週間' : n + '日') + '先まで送れます。今日の分は' + esc(D.pc.close) + '時まで' + (D.pc.lateOn ? 'にお送りください（過ぎても受け付けます）' : 'です') + '。<br>送ったあとも、修正・取消ができます。</div>';
     if (!kid) h += '<p class="none">登録されているお子さまがいません。</p>';
     else h += kid.days.filter(function(d){ return FRESH || d.date >= now.d; }).map(function(d){   // 前回の中身のとき：過ぎた日は出さない・締め切りは時計で見る（送ったときに、①でもう一度確かめる）
       if (!d.open) return '<div class="day off"><div class="rr"><span>' + esc(d.dw) + '</span><span class="no">閉室日</span></div></div>';
-      var b = PC.busy[kid.id + '|' + d.date], ok = d.newOk && (FRESH || d.date !== now.d || now.h < D.pc.close), at = function(a, v){ return ' data-a="' + a + '" data-d="' + d.date + '"' + (v === undefined ? '' : ' data-v="' + esc(v) + '"'); };
+      var b = PC.busy[kid.id + '|' + d.date], td = d.date === now.d, late = td && (now.h >= D.pc.close || !d.newOk), ok = td ? (late ? !!D.pc.lateOn && now.h * 60 < d.end : d.newOk) : d.newOk, at = function(a, v){ return ' data-a="' + a + '" data-d="' + d.date + '"' + (v === undefined ? '' : ' data-v="' + esc(v) + '"'); };
       var s = '<div class="day' + (d.cur ? ' has' : '') + '"><div class="rr"><span>' + esc(d.dw) + '</span>' + (b ? '<span class="snd"><i></i>' + esc(b) + '</span>' : d.cur ? '<span class="cur">' + esc(d.cur.text) + (d.cur.other ? '<small style="display:block;font-weight:400;color:#5a5670">ほかの保護者の方（別のLINE）から</small>' : '') + '</span>' : '<span class="no">連絡なし</span>') + '</div>';
       if (b) return s + '</div>';
-      var isA = d.cur && d.cur.kind === '欠席', isB = d.cur && !isA;   // v1.133：送ったあとは、押したボタンが［取消］［修正］に変わる
-      if (d.cur || ok) s += '<div class="btns">' + (isA ? '<button class="cx"' + at('cancely') + '>取消</button>' : '<button class="ab"' + at('abs') + '>欠席</button>') + '<button' + (isB ? ' class="cx"' : '') + at('back') + '>' + (isB ? '修正' : '帰宅時間') + '</button></div>' + (d.cur && !ok ? '<div class="rn">今日の受付は' + esc(D.pc.close) + '時までです。取消したあとは、もう一度送れません。</div>' : '');
+      var isA = d.cur && d.cur.kind === '欠席', isB = d.cur && !isA && (d.cur.back || d.cur.come === undefined), isC = d.cur && !isA && d.cur.come;   // v1.133：送ったあとは、押したボタンが［取消］［修正］に変わる。v1.141：［遅刻］
+      if (d.cur || ok) s += '<div class="btns">' + (isA ? '<button class="cx"' + at('cancely') + '>取消</button>' : '<button class="ab"' + at('abs') + '>欠席</button>') + (d.come ? '<button' + (isC ? ' class="cx"' : '') + at('late') + '>' + (isC ? '遅刻を修正' : '遅刻') + '</button>' : '') + '<button' + (isB ? ' class="cx"' : '') + at('back') + '>' + (isB ? (d.come ? '帰宅を修正' : '修正') : '帰宅時間') + '</button></div>';
+      if (late && ok) s += '<div class="rn">' + esc(D.pc.close) + '時を過ぎています。送ると、EdOMの担当者にすぐ知らせます。</div>';
+      else if (td && !ok) s += '<div class="rn">今日の受付は終わりました。' + (d.cur ? '取消したあとは、もう一度送れません。' : 'ご連絡は、トークにメッセージでお送りください。') + '</div>';
       if (PC.open === 'a:' + d.date) s += '<div class="pick"><p>理由を選んでください（選ばなくても大丈夫です）。</p>' + (D.pc.reasons || []).map(function(r){ return '<button class="opt"' + at('absr', r) + '>' + esc(r) + '</button>'; }).join('') + '<button class="opt"' + at('absr', '') + ' style="color:#5a5670">理由は選ばずに欠席にする</button></div>';
-      if (PC.open === 'b:' + d.date) s += '<div class="pick"><p>帰宅時間を選んでください。</p>' + d.bus.map(function(x){ return '<button class="opt"' + at('set', x) + '>🚌 ' + esc(x) + '</button>'; }).join('') + '<select' + at('pk') + '><option value="">〇時にお迎え（時刻を選ぶ）</option>' + d.pick.map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + 'にお迎え</option>'; }).join('') + '</select>' + (isB ? '<button class="opt"' + at('cancely') + ' style="color:#5a5670">帰宅時間の連絡を取消</button>' : '') + '</div>';
+      if (PC.open === 'c:' + d.date) s += '<div class="pick"><p>EdOMに来る時刻を選んでください。</p><select' + at('pc2') + '><option value="">〇時ごろに来る（時刻を選ぶ）</option>' + (d.come || []).filter(function(x){ return !td || Number(x.slice(0, 2)) + Number(x.slice(3)) / 60 > now.h; }).map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + 'ごろに来る</option>'; }).join('') + '</select><button class="opt"' + at('comes', D.pc.any) + '>遅れて行く（時刻はまだ分からない）</button>' + (isC ? '<button class="opt"' + at('cancelp', 'come') + ' style="color:#5a5670">遅刻の連絡を取消</button>' : '') + '</div>';
+      if (PC.open === 'b:' + d.date) s += '<div class="pick"><p>帰宅時間を選んでください。</p>' + d.bus.map(function(x){ return '<button class="opt"' + at('set', x) + '>🚌 ' + esc(x) + '</button>'; }).join('') + '<select' + at('pk') + '><option value="">〇時にお迎え（時刻を選ぶ）</option>' + d.pick.map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + 'にお迎え</option>'; }).join('') + '</select>' + (isB ? '<button class="opt"' + (isC ? at('cancelp', 'back') : at('cancely')) + ' style="color:#5a5670">帰宅時間の連絡を取消</button>' : '') + '</div>';
       return s + '</div>'; }).join('') || '<p class="none">最新の内容を読み込んでいます…</p>';
     f.innerHTML = h + '</div></main>'; tabsIn($('tabs2'), 'pc'); f.scrollTop = top; pcNote();
     [].forEach.call(f.querySelectorAll('[data-k]'), function(b){ b.onclick = function(){ PC.k = D.pc.kids.map(function(x){ return x.id; }).indexOf(b.dataset.k); PC.open = ''; PC.msg = ''; pcDraw(); }; });
     [].forEach.call(f.querySelectorAll('button[data-a]'), function(b){ b.onclick = function(){ pcAct(b.dataset.a, b.dataset.d, b.dataset.v); }; });
-    var pk = f.querySelector('select'); if (pk) pk.onchange = function(){ if (pk.value) pcAct('set', pk.dataset.d, pk.value); };
+    var pk = f.querySelector('select'); if (pk) pk.onchange = function(){ if (pk.value) pcAct(pk.dataset.a === 'pc2' ? 'comes' : 'set', pk.dataset.d, pk.value); };
   }
   function pcSay(m, bad){ PC.msg = m || ''; PC.bad = !!bad; if (POS === 0 && m) { FLASH = m; } draw(); pcDraw(); }
   function pcAct(a, d, v){
-    var t = { abs: 'a:', back: 'b:' }[a];
+    var t = { abs: 'a:', back: 'b:', late: 'c:' }[a];
     if (t) { PC.open = PC.open === t + d ? '' : t + d; PC.msg = ''; pcDraw(); return; }
     if (!T) { pcSay('いま最新の内容を確かめています。少し待ってから、もう一度押してください。', true); return; }
-    var kind = a === 'absr' ? '欠席' : a === 'cancely' ? '取り消し' : '帰る時間', id = pcKid().id, key = id + '|' + d; if (PC.busy[key]) return;
+    var kind = a === 'absr' ? '欠席' : a === 'cancely' || a === 'cancelp' ? '取り消し' : a === 'comes' ? '遅刻' : '帰る時間', id = pcKid().id, key = id + '|' + d; if (PC.busy[key]) return;
     PC.busy[key] = kind === '取り消し' ? '取消しています…' : (kind === '帰る時間' ? '帰宅時間' : kind) + 'を送っています…'; PC.open = ''; PC.msg = ''; pcDraw();   // 送っているあいだも、ほかの日・ほかのお子さんの分は押せる
     var who = T, t0 = Date.now(), late = new Promise(function(_, ng){ setTimeout(function(){ ng(new TypeError('timeout')); }, 45000); }), end = function(){ delete PC.busy[key]; PQ++; };
-    Promise.race([getJ('j=act&t=' + encodeURIComponent(T) + '&a=pc&id=' + encodeURIComponent(JSON.stringify([id, d, kind, kind === '帰る時間' ? v : '', kind === '欠席' ? v : '']))), late]).then(function(r){
+    Promise.race([getJ('j=act&t=' + encodeURIComponent(T) + '&a=pc&id=' + encodeURIComponent(JSON.stringify([id, d, kind, kind === '帰る時間' || kind === '遅刻' || a === 'cancelp' ? v : '', kind === '欠席' ? v : '']))), late]).then(function(r){
       if (!D || !D.pc || uidOf(T) !== uidOf(who)) return; end();
       if (!r || r.err || !r.ok) { pcSay((r && (r.err || r.msg)) || 'うまくいきませんでした。', true); fetchHub('h=' + encodeURIComponent(T), 'h'); return; }
       var q = pcDay(id, d); if (q && r.cur) q.cur = r.cur[key] || null;   // いま送った日の分だけ直す（同時に送っている、ほかの日の表示を古い答えで戻さない）
@@ -369,7 +371,7 @@
     if (!v && p.get('liff.state')) { try { v = new URLSearchParams(decodeURIComponent(p.get('liff.state')).replace(/^[^?]*\?/, '')).get(k); } catch (e) {} }
     return v || '';
   }
-  function tabOf() { var to = qp('to'); return ['today', 'week', 'month', 'cal', 'prints', 'dist', 'bill', 'set'].indexOf(to) >= 0 ? to : 'today'; }
+  function tabOf() { var to = qp('to'); return ['today', 'week', 'month', 'cal', 'prints', 'dist', 'bill', 'set'].indexOf(to) >= 0 && to !== 'week' ? to : 'today'; }   // v1.141：［今週の出席］は［出席の記録］に入れた（前のメニューのボタンから来たときも開く）
   // トークのボタン（例：個別指導の記録を見る）から来たとき：ページを開いたあと、そのページをすぐ開く
   var SUB = '';
   function trySub() {
