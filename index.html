@@ -239,7 +239,7 @@
   function recHtml(s){
     return '<div class="card rec">' + String(s || '').split('\n').map(function(l){
       var m = /^([0-9]+[/][0-9]+[(].[)])　(.+)$/.exec(l) || /^(【[^】]+】)(.*)$/.exec(l);
-      return m ? '<div class="rr"><span>' + esc(m[1]) + '</span><span' + (/^(記録なし|なし|―)$/.test(m[2]) ? ' class="no"' : '') + '>' + esc(m[2]) + '</span></div>' : /^（.*）$|^記録は運営終了/.test(l) ? '<div class="rn">' + esc(l) + '</div>' : '<div' + (/(の出席状況|入室・退室)$/.test(l) ? ' class="rt"' : '') + '>' + (esc(l) || '&nbsp;') + '</div>'; }).join('') + '</div>';
+      return m ? '<div class="rr"><span>' + esc(m[1]) + '</span><span' + (/^(記録なし|なし|―)$/.test(m[2]) ? ' class="no"' : '') + '>' + esc(m[2]) + '</span></div>' : /^（.*）$|^記録は運営終了/.test(l) ? '<div class="rn">' + esc(l) + '</div>' : '<div' + (/(今[日週] [0-9]+[/][0-9]+[(].[)](〜.*)?|の出席状況|入室・退室)$/.test(l) ? ' class="rt"' : '') + '>' + (esc(l) || '&nbsp;') + '</div>'; }).join('') + '</div>';
   }
   function fbtn(href, label, sub, color){ return '<a class="fb" href="' + esc(href) + '" style="background:' + color + '"><b>' + label + '</b><small>' + sub + '</small></a>'; }
   function early(x){ return !!(x.link && (x.link.atMs ? Date.now() < x.link.atMs : x.link.early)); }
@@ -253,7 +253,7 @@
   function draw(){
     if (!D) return; drawTabs(); setTimeout(preloadTab, 0);
     var v = $('v'), h = FLASH && !(TAB === 'dist' && DET) ? '<div class="flash">' + esc(FLASH) + '</div>' : '';
-    if (TAB === 'today') h += recHtml(D.today) + recHtml(D.week) + pcsHtml();   // v1.143：見出しは、カードの1行目（〇/〇の出席状況）だけ
+    if (TAB === 'today') h += recHtml(D.today) + recHtml(D.week) + pcsHtml();   // v1.143：見出しは、カードの1行目（v1.146：今日 〇/〇(〇)・今週 〇/〇(〇)〜〇/〇(〇)）だけ
     else if (TAB === 'month') h += '<h2>学習記録</h2>' + fbtn(D.study + '&v=att', '① 出席状況', '月ごとの利用日数・自習・講習の出席状況', '#1F8A5B') + fbtn(D.study + '&v=kadai', '② 課題状況', '居残り課題・プリントの取り組み状況', '#2D6FD1') +
       fbtn(D.study + '&v=mendan', '③ 面談記録', '試験ごとの振り返り面談の記録', '#C8467A') + (D.kobe ? fbtn(D.study + '&v=kobe', '④ 個別指導', '個別指導の記録（お申し込みの方）', '#6A3FB5') : '');
     else if (TAB === 'prints') h += fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
@@ -328,13 +328,13 @@
   function pcNote(){ var f = pcEl(), n = f && f.querySelector('.note'); if (n) n.textContent = !$('upd').className ? '' : /更新して/.test($('upd').textContent) ? 'このまま送れます（裏で最新の内容を確かめています）' : $('upd').textContent; }
   function wkN(d, t){ var a = new Date(d + 'T00:00:00Z'), b = new Date(t + 'T00:00:00Z'); return Math.min(2, Math.round((a - (a.getUTCDay() + 6) % 7 * 864e5 - b + (b.getUTCDay() + 6) % 7 * 864e5) / 6048e5)); }   // 今週（月〜日）0・来週 1・それより先 2
   function wkHtml(days, t, W, one){   // 今週はそのまま出し、来週は［お知らせ］のように開いたり閉じたりする
-    var g = [[], [], []], h = ''; days.forEach(function(d){ g[Math.max(0, wkN(d.date, t))].push(d); });
-    g.forEach(function(L, i){ if (!L.length) return; var c = L.filter(function(d){ return d.cur; }).length, op = !i || !!W[i];
+    var g = [[], [], []], h = ''; days.forEach(function(d){ if (d.open || d.cur || new Date(d.date + 'T00:00:00Z').getUTCDay()) g[Math.max(0, wkN(d.date, t))].push(d); });   // v1.146：月〜土だけ。日曜は、講習などで開く日か、連絡が残っている日のときだけ出す
+    g.forEach(function(L, i){ if (!L.length) return; var c = L.filter(function(d){ return d.cur; }).length, op = !i || (W[i] === undefined ? i === 1 && !g[0].length : W[i]);   // 日曜に開いたとき（今週の残りが無い）は、来週を最初から開いておく
       if (!i) { h += '<div class="wk0">今週</div><div class="wb">' + L.map(one).join('') + '</div>'; return; }   // v1.144：今週はいつも開いておく（開け閉めのボタンと日付は出さない）
       h += '<div class="nt wk' + (op ? ' op' : '') + '" role="button" tabindex="0" aria-expanded="' + op + '" data-w="' + i + '"><div><b>' + ['今週', '来週', 'それより先'][i] + '<small>' + esc(L[0].dw) + (L.length > 1 ? '〜' + esc(L[L.length - 1].dw) : '') + '</small></b></div>' + (c ? '<em>連絡 ' + c + '件</em>' : '') + '<span>' + (op ? '⌃' : '›') + '</span></div>' + (op ? '<div class="wb">' + L.map(one).join('') + '</div>' : ''); });
     return h;
   }
-  function wkBind(f, W, draw){ [].forEach.call(f.querySelectorAll('.wk'), function(b){ b.onclick = function(){ W[b.dataset.w] = !W[b.dataset.w]; draw(); }; b.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.onclick(); } }; }); }
+  function wkBind(f, W, draw){ [].forEach.call(f.querySelectorAll('.wk'), function(b){ b.onclick = function(){ W[b.dataset.w] = b.getAttribute('aria-expanded') !== 'true'; draw(); }; b.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.onclick(); } }; }); }
   function pcDraw(){
     var f = pcEl(); if (!f || !D || !D.pc) return; var kid = pcKid(), now = jst(), ks = D.pc.kids, top = f.scrollTop, h = '';
     h += '<header><div class="tabs" id="tabs2"></div><div class="note"></div><div class="fl' + (PC.bad ? ' err' : '') + '" role="status" aria-live="polite">' + esc(PC.msg) + '</div></header><main>' +
