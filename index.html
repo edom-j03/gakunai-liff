@@ -68,7 +68,7 @@
   .nt.op{border-radius:12px 12px 0 0;margin-bottom:0;box-shadow:none}.det{border-radius:0 0 12px 12px;margin-bottom:8px;border-top:1px solid #e3e1ea}.det .pre{font-size:15px}
   .back{font:inherit;font-size:14px;font-weight:700;color:#2A2160;background:none;border:0;padding:4px 0 10px;cursor:pointer}
   .seg{display:flex;gap:8px;margin-top:10px}.seg button{flex:1;font:inherit;font-size:16px;font-weight:800;padding:12px 0;border-radius:10px;border:1.5px solid #CFCBE0;background:#F1F0F6;color:#2A2160;cursor:pointer}.seg button.on{background:#2A2160;border-color:#2A2160;color:#fff}
-  .qa b{display:block;color:#2A2160;margin-top:12px}.qa div{line-height:1.7}
+  .qa .qt{display:block;color:#2A2160;font-size:16px;margin-bottom:4px}.qa details{border-top:1px solid #e3e1ea}.qa summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:13px 0;font-weight:700;color:#2A2160;line-height:1.5}.qa summary::-webkit-details-marker{display:none}.qa summary span{flex:1;min-width:0}.qa summary:after{content:'›';font-size:22px;line-height:1;color:#9a97ad}.qa details[open] summary:after{content:'⌃'}.qa details div{line-height:1.75;padding:0 0 14px}
   /* 欠席連絡（v1.110：このページで直接出す） */
   #pc{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f4f3f8;display:none}#pc.on{display:block}
   #pc .note{font-size:12px;color:#6b6880;margin:4px 6px 0;text-align:center}#pc .note:empty,#pc .fl:empty{display:none}
@@ -103,7 +103,7 @@
   // ほかのサイトの枠の中に入れられたときは動かさない（だまして押させる手口を防ぐ）。LINEの中では、いつも枠なしで開く
   if (window.top !== window.self) { document.body.innerHTML = ''; throw new Error('framed'); }
   var T0 = Date.now(), PERF = { c: null, f: null };
-  var TAB = 'today', D = null, DET = null, FLASH = '', T = '', TOK = '';
+  var QO = {}, TAB = 'today', D = null, DET = null, FLASH = '', T = '', TOK = '';
   var TABS = [['pc','<path d="M19 12.5V20a1.5 1.5 0 01-1.5 1.5h-12A1.5 1.5 0 014 20V5.5A1.5 1.5 0 015.5 4H12M10 14.5l.7-3.2L18.8 3.2a1.6 1.6 0 012.3 2.3L13.2 13.700z"/>','欠席連絡','#DB3A38'],
     ['today','<path d="M4.500 12.800l5 5L19.500 7"/>','出席状況','#2563EB'],
     ['month','<path d="M12 6.3C9.8 4.7 6.8 4.3 3 4.5v13.700c3.8-.2 6.8.2 9 1.8 2.2-1.6 5.2-2 9-1.8V4.5c-3.8-.2-6.8.2-9 1.8zM12 6.3V20"/>','学習記録','#7A4A22'],
@@ -259,17 +259,18 @@
     else if (TAB === 'prints') h += fbtn(D.print + '&v=les', '① 講習', '講習で使用しているプリントです。', '#1F8A5B') + fbtn(D.print + '&v=asg', '② 課題', '課題として配布しているプリントです。', '#2D6FD1') + fbtn(D.print + '&v=self', '③ 自主学習', '科目・単元・レベルなどで選べるプリントです。', '#C8467A');
     else if (TAB === 'bill') h += (D.bill ? fbtn(D.study + '&v=billS', '① 振込請求書', '講習など、お振込でお支払いいただく分です。', '#0B7F95') + fbtn(D.study + '&v=billM', '② 引落明細書', '月謝など、口座から引き落としになる分です。', '#2D6FD1') : '<div class="card muted">いま、お渡ししている請求書・明細書はありません。<br>お渡しするときは、このLINEでお知らせします。</div>');
     else if (TAB === 'cal') h += calTab();
-    else if (TAB === 'set') h += '<div class="card"><b style="color:#2A2160;font-size:16px">🔔 通知設定</b><div class="muted" style="margin-top:4px">講習や自習室に来た日に、EdOMが終わったあと、その日の記録を「1日のまとめ」として1通のLINEでお知らせします。OFFにしても、［出席状況］で見られます。</div>' +
+    else if (TAB === 'set') h += '<div class="card"><b style="color:#2A2160;font-size:16px">1日のまとめ</b><div class="muted" style="margin-top:4px">来た日の記録を、その日の終わりに1通のLINEでお届けします。</div>' +
         '<div class="seg"><button data-act="notify" data-v="on" class="' + (D.notify ? 'on' : '') + '">ON</button><button data-act="notify" data-v="off" class="' + (D.notify ? '' : 'on') + '">OFF</button></div></div>' +
-        (D.gnt ? '<div class="card"><b style="color:#2A2160;font-size:16px">🚪 入室・退室の通知</b><div class="muted" style="margin-top:4px">お子さんが［入室］［退室］のボタンを押したときに、LINEでお知らせします。</div><div class="seg">' + [['退室だけ', '退室だけ'], ['両方', '入室も退室も'], ['なし', 'なし']].map(function(k){ return '<button data-act="gnt" data-v="' + k[0] + '" style="font-size:14px" class="' + (k[0] === D.gnt ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div></div>' : '') +
-      '<div class="card"><b style="color:#2A2160;font-size:16px">🔠 ボタンの大きさ</b><div class="muted" style="margin-top:4px">このページの上のボタンと、トーク画面の下のメニューの大きさです。</div><div class="seg">' +
+        (D.gnt ? '<div class="card"><b style="color:#2A2160;font-size:16px">入室・退室の通知</b><div class="muted" style="margin-top:4px">お子さんが［入室］［退室］を押したときに、LINEでお知らせします。</div><div class="seg">' + [['退室だけ', '退室だけ'], ['両方', '入室も退室も'], ['なし', 'なし']].map(function(k){ return '<button data-act="gnt" data-v="' + k[0] + '" style="font-size:14px" class="' + (k[0] === D.gnt ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div></div>' : '') +
+      '<div class="card"><b style="color:#2A2160;font-size:16px">ボタンの大きさ</b><div class="muted" style="margin-top:4px">この画面の上のボタンと、トーク画面の下のメニューが変わります。</div><div class="seg">' +
         ['大','中','小'].map(function(k){ return '<button data-act="both" data-v="' + k + '" class="' + (k === D.tsize ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' +
-      '<div class="card qa"><b style="font-size:16px;margin-top:0">❓ 使い方・よくある質問</b>' + (D.faq || []).map(function(x){ return '<b>Q. ' + esc(x[0]) + '</b><div>' + esc(x[1]) + '</div>'; }).join('') +
+      '<div class="card qa"><b class="qt">よくある質問</b>' + (D.faq || []).map(function(x, i){ return '<details data-q="' + i + '"' + (QO[i] ? ' open' : '') + '><summary><span>' + esc(x[0]) + '</span></summary><div>' + esc(x[1]) + '</div></details>'; }).join('') +
         (D.guide ? '<a class="btn b1" href="' + esc(D.guide) + '">📄 使い方の案内を開く</a>' : '') + '</div>';
     else if (TAB === 'dist') h += '<h2>お知らせ</h2>' + (D.notices.length ? '<p class="muted" style="margin:-4px 2px 10px">件名を押すと、くわしい内容が見られます。</p>' + D.notices.map(function(x){
         var op = DET && DET.id === x.id;   // 押したお知らせは、その下にくわしい内容を開く（もう一度押すと閉じる）
         return '<div class="nt' + (x.important ? ' imp' : x.pin ? ' pin' : '') + (op ? ' op' : '') + '" data-id="' + esc(x.id) + '"><div><small>' + (x.important ? '❗重要　' : '') + (x.pin ? '📌 ' : '') + esc(x.when) + '</small><b>' + esc(x.title) + (x.file ? '　📎' : '') + (x.link ? '　🔗' : '') + '</b></div><span>' + (op ? '⌃' : '›') + '</span></div>' + (op ? detail(x) : ''); }).join('') + (D.moreN > 0 ? '<p class="muted">古いお知らせが、ほかに' + Number(D.moreN) + '件あります。くわしくはEdOMまでお問い合わせください。</p>' : '') : '<p class="muted">掲載中のお知らせはありません。</p>');
     v.innerHTML = h; calBind(v);
+    [].forEach.call(v.querySelectorAll('[data-q]'), function(e){ e.ontoggle = function(){ QO[e.dataset.q] = e.open; }; });   // v1.147：開いた質問は、描き直しても開いたまま
     [].forEach.call(v.querySelectorAll('.nt'), function(el){ el.onclick = function(){
       var id = el.dataset.id, hub = $('hub'), y0 = el.getBoundingClientRect().top, keep = function(){ [].forEach.call(document.querySelectorAll('.nt'), function(e){ if (e.dataset.id === id) hub.scrollTop += e.getBoundingClientRect().top - y0; }); };   // v1.133：押した件名の位置を動かさない
       FLASH = ''; if (DET && DET.id === id) { DET = null; draw(); keep(); return; }   // もう一度押すと閉じる
