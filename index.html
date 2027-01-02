@@ -79,7 +79,7 @@
   #pc .btns{display:flex;gap:6px;margin-top:4px}#pc .btns button{flex:1;min-width:0;white-space:nowrap;font:inherit;font-size:15px;font-weight:800;padding:9px 6px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160}#pc .btns .ab{border-color:#E2B9B5;color:#B3261E}#pc .rr .cur{flex:1;min-width:0}#pc .btns .cx{background:#e4e1ee;border-color:#b9b4d0}
   #pc .pick{margin-top:8px;border-top:1px dashed #e3e1ea;padding-top:8px}#pc .pick p{margin:0 0 6px;font-size:13px;color:#5a5670}#pc .opt{display:block;width:100%;margin:6px 0;font:inherit;font-size:15px;font-weight:700;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff;color:#2A2160;text-align:left}#pc select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #cfcbe0;background:#fff}
   #pc .fl{background:#1E8A5A;color:#fff;font-weight:800;padding:10px 12px;border-radius:12px;margin:8px 6px 2px;line-height:1.6}#pc .fl.err{background:#B3261E}
-  .muted{color:#6b6880;font-size:13.5px}.ok{color:#0d7a50;font-weight:800;text-align:center;margin-top:10px}.flash{background:#2A2160;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+  .muted{color:#6b6880;font-size:13.5px}.btn.bo{background:#fff;color:#0d7a50;border:2px solid #0d7a50}.ok{color:#0d7a50;font-weight:800;text-align:center;margin-top:10px}.flash{background:#2A2160;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 </style>
 <script defer charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
@@ -288,7 +288,7 @@
     var h = '<div class="card det">' + (FLASH ? '<div class="flash">' + esc(FLASH) + '</div>' : '') + (x.to ? '<div class="muted">' + esc(x.to) + 'まで掲載</div>' : '') +
       (x.body ? '<div class="pre">' + esc(x.body) + '</div>' : '<p class="muted">（本文はありません）</p>') +
       (x.file ? '<a class="btn b1" href="' + esc(x.file.url) + '">' + ic(x.file.ic || 'file') + ' ' + esc(x.file.label) + '</a>' : '') +
-      (x.ack ? (x.acked ? '<div class="ok">✓ 確認済みです</div>' : '<button class="btn bg" data-act="ack">✓ 確認しました</button>') : '') +
+      (x.ack ? (x.acked ? '<div class="ok">✓ 確認済みです</div>' : '<button class="btn bo" data-act="ack">確認したら押す</button>') : '') +
       (x.staffPin ? '<div class="muted" style="text-align:center;margin-top:10px;color:#9a6b00">' + ic('pin') + ' EdOMがピン留めしています</div>' : '<button class="btn ' + (x.mine ? 'bw' : 'bp') + '" data-act="' + (x.mine ? 'unpin' : 'pin') + '">' + (x.mine ? 'ピンを外す' : ic('pin') + ' ピン留めする') + '</button>') +
       (x.link ? (early(x) ? '<button class="btn bz gray" data-act="link">' + ic(x.link.ic || 'link') + ' ' + esc(x.link.label) + '<small>' + esc(x.link.at) + 'から押せます</small></button>' : '<a class="btn bz" href="' + esc(x.link.url) + '">' + ic(x.link.ic || 'link') + ' ' + esc(x.link.label) + '</a>') : '');
     return h + '</div>';
