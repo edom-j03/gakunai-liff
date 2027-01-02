@@ -206,7 +206,7 @@
   }
   function calHtml(){
     CV.P = null; var X = D.calx, k = X && (X.kids[CV.k] || X.kids[0]); if (!k) return '';
-    var t = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), pv = X.from && X.from.slice(8) === '01' && X.from.slice(0, 7) < t.slice(0, 7) ? X.from.slice(0, 7) : '', it = k.items.filter(function(x){ return x[0] >= t || (pv && x[0].slice(0, 7) === pv); }), by = {}, ms = [], off = {}, h = '';
+    var t = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), pv = X.from && X.from.slice(8) === '01' && X.from.slice(0, 7) < t.slice(0, 7) ? X.from.slice(0, 7) : '', it = k.items.filter(function(x){ return x[0] >= t || (pv && x[0].slice(0, 7) === pv); }), by = {}, ms = [], off = {}, h = '', HR = X.hrs || {};
     it.forEach(function(x){ (by[x[0]] = by[x[0]] || []).push(x); }); X.off.forEach(function(d){ off[d] = 1; });
     var y = Number(t.slice(0, 4)), m = Number(t.slice(5, 7)), last = it.length ? it[it.length - 1][0].slice(0, 7) : '';
     for (var n = 0; n < 12; n++) { var ym = y + '-' + ('0' + m).slice(-2); if (n && ym > last) break; ms.push(ym); if (++m > 12) { m = 1; y++; } }
@@ -219,9 +219,9 @@
     for (var a = 0; a < lead; a++) cs.push(''); for (var b = 1; b <= days; b++) cs.push(M + '-' + ('0' + b).slice(-2)); while (cs.length % 7) cs.push('');
     for (var w = 0; w < cs.length; w += 7) { var wk = cs.slice(w, w + 7); if (!old && !wk.some(function(d){ return d >= t; })) continue; var sl = slotsOf(wk.slice(1, 6).map(function(d){ return (by[d] || []).map(function(x){ return x[1] || ''; }); }));
       wk.forEach(function(d, j){ if (!d) { h += '<div class="ce no"></div>'; return; } var L = by[d] || [], of = off[d] && !L.length && (old || d >= t), wd5 = j > 0 && j < 6, rows = L; if (wd5 && L.length) { var R = L.slice(); rows = sl.map(function(s){ for (var z = 0; z < R.length; z++) if ((R[z][1] || '') === s) return R.splice(z, 1)[0]; return null; }); while (rows.length && !rows[rows.length - 1]) rows.pop(); }
-        h += '<div class="ce s' + j + (d < t && !old ? ' no' : '') + (of ? ' of' : '') + (d === t ? ' td' : '') + (d === CV.s ? ' sl' : '') + '"' + (L.length ? ' data-cv="s' + d + '"' : '') + '><span class="dd">' + Number(d.slice(8)) + '</span>' + (of ? '<small>閉室日</small>' : '') + rows.map(function(x, q){ if (!x) return '<div class="em" data-sl="' + w + '-' + q + '"></div>'; return '<div class="cp' + sj(x[2]) + (x[4] ? ' on' : '') + '"' + (wd5 ? ' data-sl="' + w + '-' + q + '"' : '') + '>' + (x[1] ? '<i>' + esc(x[1]) + '</i>' : '') + nm(x[2]) + '</div>'; }).join('') + '</div>'; }); }
-    h += '</div>' + (by[CV.s] ? '<div class="pn"><b>' + cvDay(CV.s) + '</b>' + by[CV.s].map(function(x){ return '<div>' + (x[1] ? esc(x[1]) + '〜　' : '') + esc(x[2]) + (x[4] ? '　<b>出席予約ずみ</b>' : '') + (x[3] ? '<br><span class="muted">' + esc(x[3]) + '</span>' : '') + '</div>'; }).join('') + '</div>' : '');
-    return '<div class="cv">' + h + '<div class="lg"><span class="cp en on">英語</span> <span class="cp ma on">数学</span> 色でぬってあるのが、出席予約した講習です。講習のある日を押すと、くわしい内容が出ます。</div></div>';
+        h += '<div class="ce s' + j + (d < t && !old ? ' no' : '') + (of ? ' of' : '') + (d === t ? ' td' : '') + (d === CV.s ? ' sl' : '') + '"' + (L.length || (d >= t && HR[d]) ? ' data-cv="s' + d + '"' : '') + '><span class="dd">' + Number(d.slice(8)) + '</span>' + (of ? '<small>閉室日</small>' : '') + rows.map(function(x, q){ if (!x) return '<div class="em" data-sl="' + w + '-' + q + '"></div>'; return '<div class="cp' + sj(x[2]) + (x[4] ? ' on' : '') + '"' + (wd5 ? ' data-sl="' + w + '-' + q + '"' : '') + '>' + (x[1] ? '<i>' + esc(x[1]) + '</i>' : '') + nm(x[2]) + '</div>'; }).join('') + '</div>'; }); }
+    h += '</div>' + (by[CV.s] || HR[CV.s] ? '<div class="pn"><b>' + cvDay(CV.s) + '</b>' + (HR[CV.s] ? (HR[CV.s][0] ? '<div>自習室　' + esc(HR[CV.s][0]) + '</div>' : '') + (HR[CV.s][1] ? '<div>Zoom自習室　' + esc(HR[CV.s][1]) + '</div>' : '') : '') + (by[CV.s] || []).map(function(x){ return '<div>' + (x[1] ? esc(x[1]) + '〜　' : '') + esc(x[2]) + (x[4] ? '　<b>出席予約ずみ</b>' : '') + (x[3] ? '<br><span class="muted">' + esc(x[3]) + '</span>' : '') + '</div>'; }).join('') + '</div>' : '');
+    return '<div class="cv">' + h + '<div class="lg"><span class="cp en on">英語</span> <span class="cp ma on">数学</span> 色でぬってあるのが、出席予約した講習です。日付を押すと、自習室の時間と講習が出ます。</div></div>';
   }
   function calPdf(y, m, M, next){   // v1.145：［PDFで確認］は、その月の名前が付いた、掲載してあるPDF。掲載がない月は、この画面の予定から作ったPDF。z：（暫定）＝来月から先で、その月の名前が付いたファイルを掲載していない月。掲載した件名に「暫定」とあれば、いつでも（暫定）
     var nz = function(x){ return String(x.title || '').normalize('NFKC'); }, a = D.cal.filter(function(x){ var s = nz(x); return x.url && new RegExp('(^|[^0-9])0?' + m + '月').test(s) && (!/20[0-9][0-9]年(?!度)/.test(s) || s.indexOf(y + '年') >= 0); })[0], z = a ? /暫定/.test(nz(a)) : next;
@@ -379,6 +379,7 @@
       if (!D || !D.pc || uidOf(T) !== uidOf(who)) return; end();
       if (!r || r.err || !r.ok) { pcSay((r && (r.err || r.msg)) || 'うまくいきませんでした。', true); fetchHub('h=' + encodeURIComponent(T), 'h'); return; }
       var q = pcDay(id, d); if (q && r.cur) q.cur = r.cur[key] || null;   // いま送った日の分だけ直す（同時に送っている、ほかの日の表示を古い答えで戻さない）
+      if (/^通信できません/.test($('upd').textContent)) { $('upd').textContent = ''; $('upd').className = ''; }   // v1.152：送れたのに「通信できませんでした」が残ると、届いていないように見える
       pcPcs(); save(); pcSay(r.msg); quiet('perf', 'pw=' + Math.round((Date.now() - t0) / 100) / 10 + ',ps=' + Math.round((r.ms || 0) / 100) / 10);   // 送るのにかかった秒数（全体・①の中）
     }).catch(function(){
       if (!D || !D.pc || uidOf(T) !== uidOf(who)) return; end(); pcSay('電波が弱く、届いたかどうか分かりませんでした。電波のよいところで下の内容を確かめて、入っていないときは、もう一度送ってください。', true);
